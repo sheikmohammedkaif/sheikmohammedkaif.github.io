@@ -7,9 +7,9 @@ const D=Array.from({length:COUNT},(_,i)=>({x:R(),y:R(),z:.3+R()*.7,s:R()**8*1.7+
 // scale, lean, tilt
 const SET={pad:[.31,-.13,-.27],potion:[.34,.2,-.22],sword:[.34,.62,-.12]},ORDER=['pad','potion','sword'];
 const COL=[[150,108,42],[38,33,27],[232,190,104],[255,176,60]];
-let M,W=0,H=0,k=1,cur=0,G=0,shade=0,held=0,last=0,slow=0,skip=0,lite=1;
+let M,W=0,H=0,k=1,cur=0,G=0,shade=0,held=0,next=0,kick=0,over=0,grow=0,last=0,slow=0,skip=0,lite=1;
 function size(){k=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*k;cv.height=H*k;if(still)frame(0)}
-function place(){const n=W<900;return n?{x:W*.5,y:H*.235,s:Math.min(W*.62,H*.36)}:{x:W*.755,y:H*.47,s:Math.min(W*.4,H*.72)}}
+function place(){const n=W<900,z=1+.07*grow;return n?{x:W*.5,y:H*.235-scrollY*.0,s:Math.min(W*.62,H*.36)*z}:{x:W*.755,y:H*.47,s:Math.min(W*.4,H*.72)*z}}
 function project(o,t){const[S0,c,b0]=SET[o],pl=place(),S=S0*pl.s,a=o=='pad'?-.35+.3*Math.sin(t*.7):o=='sword'?.5+.35*Math.sin(t*.8):t*.4,b=b0+.05*Math.cos(t*.6),ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cc=Math.cos(c),sc=Math.sin(c);
   return M[o].v.map(([x,y,z])=>{const X=x*ca+z*sa;let Z=-x*sa+z*ca;const Y=y*cb-Z*sb;Z=y*sb+Z*cb;const q=6/(6-Z);return[pl.x+(X*cc-Y*sc)*S*q,pl.y+(X*sc+Y*cc)*S*q,Z,X,Y]})}
 // Wireframe that turns into the finished model
@@ -26,20 +26,22 @@ function frame(t){
   g.globalCompositeOperation='lighter';
   const n=home?COUNT*lite:COUNT*.45,L=home?(scrollY<H*.6?1:.85):.6,w=Math.min(1,W/1100);
   for(let i=0;i<n;i++){const d=D[i];if(w<1&&!P&&i%3>w*3)continue;let x=(d.x*(W+40)+t*6*d.z)%(W+40)-20,y=((d.y*H+Math.sin(t*.35+d.p)*10-t*3*d.z-scrollY*.06*d.z)%H+H)%H,e=0;const tw=.5+.5*Math.sin(t*d.f+d.p);
-    if(P&&!d.keep){e=ease(G*1.55-d.d*.55);const s=M[o].s[i*3%2600],f=M[o].f[s[0]],a=P[f[0]],b=P[f[1]],c=P[f[2]],X=a[0]+(b[0]-a[0])*s[1]+(c[0]-a[0])*s[2],Y=a[1]+(b[1]-a[1])*s[1]+(c[1]-a[1])*s[2],r=Math.sin(e*3.1416)*(50+110*d.b);x+=(X-x)*e+Math.cos(d.q+e*4)*r;y+=(Y-y)*e+Math.sin(d.q+e*4)*r}
+    if(P&&!d.keep){e=ease(G*1.55-d.d*.55);const s=M[o].s[i*3%2600],f=M[o].f[s[0]],a=P[f[0]],b=P[f[1]],c=P[f[2]],X=a[0]+(b[0]-a[0])*s[1]+(c[0]-a[0])*s[2],Y=a[1]+(b[1]-a[1])*s[1]+(c[1]-a[1])*s[2],r=Math.sin(e*3.1416)*(50+110*d.b+kick*(160+420*d.b));x+=(X-x)*e+Math.cos(d.q+e*4)*r;y+=(Y-y)*e+Math.sin(d.q+e*4)*r}
     let a=d.b*(.25+.75*tw)*L*(i%3?.55:1);if(e>0)a=a*(1-e)+e*.8*d.b*(1-.75*ease((G-.88)/.12));if(a<.02)continue;const r=d.s;
     if(r>1.25){const l=r*4*tw;g.strokeStyle=`rgba(255,232,185,${a*.7})`;g.lineWidth=.8;g.beginPath();g.moveTo(x-l,y);g.lineTo(x+l,y);g.moveTo(x,y-l);g.lineTo(x,y+l);g.stroke()}
-    g.fillStyle=r>1.25?`rgba(255,240,205,${a})`:`rgba(232,186,96,${a})`;g.fillRect(x-r*.8,y-r*.8,r*1.6,r*1.6)}
+    g.fillStyle=r>1.25?`rgba(255,240,205,${a})`:i%9==4?`rgba(183,156,255,${Math.min(1,a*1.5)})`:`rgba(232,186,96,${a})`;g.fillRect(x-r*.8,y-r*.8,r*1.6,r*1.6)}
 }
 function loop(ms){requestAnimationFrame(loop);if(document.hidden)return;const t=ms/1000,dt=Math.min(.05,t-last);if(slow&&(skip=!skip))return;last=t;
   const top=!document.getElementById('home').hidden&&scrollY<H*.28;
-  if(top&&held<9){G=Math.min(1,G+dt/2);if(G>.95){shade=Math.min(1,shade+dt/2.2);held+=dt}}
-  else{G=Math.max(0,G-dt/1.1);if(G==0){if(held>.5)cur=(cur+1)%3;held=0;shade=0}}
+  grow+=((over&&top)-grow)*Math.min(1,dt*9);if(!next)kick=Math.max(0,kick-dt*.6);
+  if(top&&!next&&held<14){G=Math.min(1,G+dt/2);if(G>.95){shade=Math.min(1,shade+dt/2.2);held+=dt}}
+  else{G=Math.max(0,G-dt/(next?.75:1.1));if(G==0){if(held>.5||next)cur=(cur+1)%3;next=0;held=0;shade=0}}
   const s=performance.now();frame(t);const c=performance.now()-s;avg=avg*.95+c*.05;if(avg>13&&!slow){slow=1;lite=.6}}
 let avg=4;
 addEventListener('resize',size);
 size();
 fetch('objects.json').then(r=>r.json()).then(j=>{M=j;if(still){G=1;shade=.55;frame(1)}});
 if(!still)requestAnimationFrame(loop);
+window.dustNext=()=>{if(still){cur=(cur+1)%3;frame(1);return}if(G>.3){next=1;kick=1}};window.dustOver=v=>over=v;
 window.dustStill=()=>still&&frame(1);
 }
