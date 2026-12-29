@@ -12,7 +12,8 @@
 <meta property="og:image" content="https://sheikmohammedkaif.github.io/media/frost.jpg">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/cinzel-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<!-- Adds the current minute to each file name, so visitors always get the newest version -->
+<script>const fresh='?v='+Math.floor(Date.now()/6e4),add=f=>document.write(f.endsWith('.css')?'<link rel="stylesheet" href="'+f+fresh+'">':'<script src="'+f+fresh+'"><\/script>');add('style.css')</script>
 </head>
 <body>
 <canvas id="dust" aria-hidden="true"></canvas>
@@ -21,8 +22,6 @@
 <main id="page" hidden></main>
 <dialog id="zoom" aria-label="Larger picture"><button id="zoomx">Close</button><img id="zoomimg" alt=""></dialog>
 <noscript><p style="padding:90px 24px">Please turn on JavaScript to see this portfolio, or email sheikmohammedkaif517@gmail.com.</p></noscript>
-<script src="content.js"></script>
-<script src="dust.js"></script>
-<script src="main.js"></script>
+<script>add('content.js');add('dust.js');add('main.js')</script>
 </body>
 </html>

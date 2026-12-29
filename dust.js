@@ -41,7 +41,7 @@ function loop(ms){requestAnimationFrame(loop);if(document.hidden)return;const t=
 let avg=4;
 addEventListener('resize',size);
 size();
-fetch('objects.json').then(r=>r.json()).then(j=>{M=j;if(still){G=1;shade=.55;frame(1)}});
+fetch('objects.json'+fresh).then(r=>r.json()).then(j=>{M=j;if(still){G=1;shade=.55;frame(1)}});
 if(!still)requestAnimationFrame(loop);
 window.dustNext=()=>{if(still){cur=(cur+1)%3;frame(1);return}if(G>.3){next=1;kick=1}};window.dustOver=v=>over=v;
 window.dustStill=()=>still&&frame(1);

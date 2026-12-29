@@ -17,7 +17,7 @@ Use simple file names with no spaces, like `void.mp4`. Keep each file under 25 M
 1. Open `content.js` and press the **pencil** at the top right.
 2. For Void Burst, find `VOID BURST`. For a new project, find `NEW PROJECT`. The note there says what to copy.
 3. Change the words between the quotes. Keep every quote `'` and comma `,`. If you need an apostrophe inside a sentence, write `\'`.
-4. Press **Commit changes**. The site updates in about 2 minutes. Then press Ctrl + Shift + R on the site.
+4. Press **Commit changes**. The site updates in about 2 minutes.
 
 **If the site breaks**, a comma or quote is missing. Open `content.js`, press **History**, open the last good version and copy it back.
 
