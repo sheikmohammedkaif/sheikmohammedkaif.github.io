@@ -7,14 +7,14 @@ const D=Array.from({length:COUNT},(_,i)=>({x:R(),y:R(),z:.3+R()*.7,s:R()**8*1.7+
 // scale, lean, tilt
 const SET={pad:[.31,-.13,-.27],potion:[.34,.2,-.22],sword:[.34,.62,-.12]},ORDER=['pad','potion','sword'];
 const COL=[[150,108,42],[38,33,27],[232,190,104],[255,176,60]];
-let M,W=0,H=0,k=1,cur=0,G=0,shade=0,held=0,next=0,kick=0,over=0,grow=0,last=0,slow=0,skip=0,lite=1;
+let M,W=0,H=0,k=1,cur=0,G=0,shade=0,held=0,next=0,rest=0,kick=0,over=0,grow=0,last=0,slow=0,skip=0,lite=1;
 function size(){k=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*k;cv.height=H*k;if(still)frame(0)}
-function place(){const n=W<900,z=1+.07*grow;return n?{x:W*.5,y:H*.235-scrollY*.0,s:Math.min(W*.62,H*.36)*z}:{x:W*.755,y:H*.47,s:Math.min(W*.4,H*.72)*z}}
+function place(){const n=W<900,z=1+.07*grow;return n?{x:W*.5,y:H*.235-scrollY*.0,s:Math.min(W*.62,H*.36)*z}:{x:W*.755,y:H*.43,s:Math.min(W*.38,H*.62)*z}}
 function project(o,t){const[S0,c,b0]=SET[o],pl=place(),S=S0*pl.s,a=o=='pad'?-.35+.3*Math.sin(t*.7):o=='sword'?.5+.35*Math.sin(t*.8):t*.4,b=b0+.05*Math.cos(t*.6),ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cc=Math.cos(c),sc=Math.sin(c);
   return M[o].v.map(([x,y,z])=>{const X=x*ca+z*sa;let Z=-x*sa+z*ca;const Y=y*cb-Z*sb;Z=y*sb+Z*cb;const q=6/(6-Z);return[pl.x+(X*cc-Y*sc)*S*q,pl.y+(X*sc+Y*cc)*S*q,Z,X,Y]})}
 // Wireframe that turns into the finished model
 function mesh(o,P,A){const m=M[o],ax=o=='pad'?0:1,lo=o=='pad'?-1.9:o=='sword'?-1.8:-1.3,hi=o=='pad'?1.9:o=='sword'?1.75:1.25,cut=ax?hi-(hi-lo)*shade:lo+(hi-lo)*shade;g.globalAlpha=A;
-  const T=m.f.map(f=>{const p=P[f[0]],q=P[f[1]],r=P[f[2]],a=q[3]-p[3],b=q[4]-p[4],c=q[2]-p[2],d=r[3]-p[3],e=r[4]-p[4],h=r[2]-p[2];let x=b*h-c*e,y=c*d-a*h,z=a*e-b*d;const l=(Math.hypot(x,y,z)||1)*(z<0?-1:1);const s=(m.v[f[0]][ax]+m.v[f[1]][ax]+m.v[f[2]][ax])/3;return{p,q,r,x:x/l,y:y/l,z:z/l,m:f[3],d:(p[2]+q[2]+r[2])/3+(o=='pad'&&f[3]?.35:0),on:ax?s>cut:s<cut}}).sort((a,b)=>a.d-b.d);
+  const T=m.f.map(f=>{const p=P[f[0]],q=P[f[1]],r=P[f[2]],a=q[3]-p[3],b=q[4]-p[4],c=q[2]-p[2],d=r[3]-p[3],e=r[4]-p[4],h=r[2]-p[2];let x=b*h-c*e,y=c*d-a*h,z=a*e-b*d;const l=(Math.hypot(x,y,z)||1)*(z<0?-1:1);const s=(m.v[f[0]][ax]+m.v[f[1]][ax]+m.v[f[2]][ax])/3;return{p,q,r,back:z<0,x:x/l,y:y/l,z:z/l,m:f[3],d:(p[2]+q[2]+r[2])/3+(o=='pad'&&f[3]?.35:0),on:ax?s>cut:s<cut}}).filter(e=>!e.back).sort((a,b)=>a.d-b.d);
   for(const e of T){g.beginPath();g.moveTo(e.p[0],e.p[1]);g.lineTo(e.q[0],e.q[1]);g.lineTo(e.r[0],e.r[1]);g.closePath();
     if(e.on){const d=Math.max(0,e.x*-.45+e.y*-.62+e.z*.64),sp=d**14,rm=(1-Math.abs(e.z))**2.5,B=COL[e.m],w=e.m==3?.5+.6*d:.12+.95*d,h=e.m==1?.35:.6;g.fillStyle=g.strokeStyle=`rgb(${Math.min(255,B[0]*w+sp*255*h+rm*66)|0},${Math.min(255,B[1]*w+sp*232*h+rm*45)|0},${Math.min(255,B[2]*w+sp*180*h+rm*16)|0})`;g.lineWidth=.7;g.fill();g.stroke()}
     else{g.fillStyle='#070605';g.fill();g.strokeStyle=e.m==1||e.m==2?'rgba(248,230,184,.7)':'rgba(217,174,85,.55)';g.lineWidth=.8;g.stroke()}}
@@ -34,8 +34,9 @@ function frame(t){
 function loop(ms){requestAnimationFrame(loop);if(document.hidden)return;const t=ms/1000,dt=Math.min(.05,t-last);if(slow&&(skip=!skip))return;last=t;
   const top=!document.getElementById('home').hidden&&scrollY<H*.28;
   grow+=((over&&top)-grow)*Math.min(1,dt*9);if(!next)kick=Math.max(0,kick-dt*.6);
-  if(top&&!next&&held<14){G=Math.min(1,G+dt/2);if(G>.95){shade=Math.min(1,shade+dt/2.2);held+=dt}}
-  else{G=Math.max(0,G-dt/(next?.75:1.1));if(G==0){if(held>.5||next)cur=(cur+1)%3;next=0;held=0;shade=0}}
+  rest=Math.max(0,rest-dt);if(top&&rest)G=0;
+  else if(top&&!next&&held<14){G=Math.min(1,G+dt/2);if(G>.95){shade=Math.min(1,shade+dt/2.2);held+=dt}}
+  else{G=Math.max(0,G-dt/(next?.75:1.1));if(G==0){if(held>.5||next)cur=(cur+1)%3;if(next)rest=4;next=0;held=0;shade=0}}
   const s=performance.now();frame(t);const c=performance.now()-s;avg=avg*.95+c*.05;if(avg>13&&!slow){slow=1;lite=.6}}
 let avg=4;
 addEventListener('resize',size);

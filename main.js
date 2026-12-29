@@ -26,24 +26,25 @@ const rich=t=>t.replace(/\*(.+?)\*/g,'<b>$1</b>');
 const loop=w=>w.loop||w.pieces.map(p=>p.clip),cover=w=>w.cover||jpg(loop(w)[0]),many=w=>w.pieces.length>1,page=w=>many(w)?w.id+'-all':w.pieces[0].id,film=w=>w.reel||(isV(w.pieces[0].main)?w.pieces[0].main:'');
 const port='<i class="port l"></i><i class="port r"></i>',ticks=w=>`<div class="ticks">${loop(w).length>1?loop(w).map(()=>'<u></u>').join(''):''}</div>`,pic=w=>`<div class="pic"><img src="${src(cover(w))}" alt="${w.name}">${ticks(w)}</div>`;
 const big=S.work.filter(w=>w.size=='big'),small=S.work.filter(w=>w.size!='big');
-const tile=w=>`<a class="tile ${w.look||''}" data-i="${S.work.indexOf(w)}" href="#${w.size=='big'?w.id:'more'}"><div class="bar">${w.name}${w.size=='big'?`<span>${many(w)?w.pieces[0].name:w.tools[0]}</span>`:''}</div>${pic(w)}</a>`;
+const tile=w=>`<a class="tile ${w.look||''}" data-i="${S.work.indexOf(w)}" href="#${w.size=='big'?w.id:'more'}"><div class="bar">${w.name}${w.size=='big'?`<span>${w.tools[0]}</span>`:''}</div>${pic(w)}</a>`;
 const gizmo='<svg class="axis" viewBox="0 0 92 92" aria-hidden="true"><path stroke="#e0584f" d="M40 52L78 62"/><path stroke="#8fce5a" d="M40 52V14"/><path stroke="#5b9bea" d="M40 52L14 70"/></svg>';
-const sealArt='<circle cx="30" cy="30" r="28" fill="#060505"/><circle cx="30" cy="30" r="22" stroke-dasharray="1.5 5"/><path d="M30 11L46.500 39.500H13.500ZM30 49L13.500 20.500H46.500Z"/><circle cx="30" cy="30" r="6" fill="#d9ae55"/>',sealOf=c=>`<svg class="${c}" viewBox="0 0 60 60" fill="none" stroke="#d9ae55" aria-hidden="true">${sealArt}</svg>`;
+const sealArt='<circle cx="30" cy="30" r="28" fill="#060505"/><path d="M13 14.500A23 23 0 0 1 47 14.500M13 45.500A23 23 0 0 0 47 45.500" stroke-opacity=".7"/><path d="M30 6Q31.800 28.200 54 30Q31.800 31.800 30 54Q28.200 31.800 6 30Q28.200 28.200 30 6Z" fill="#d9ae55" stroke="none"/><path d="M41 17l2 2-2 2-2-2ZM19 17l2 2-2 2-2-2ZM41 39l2 2-2 2-2-2ZM19 39l2 2-2 2-2-2Z" fill="#b79cff" stroke="none"/><path d="M30 23.500L36.500 30L30 36.500L23.500 30Z" fill="#060505"/><path d="M30 27L33 30L30 33L27 30Z" fill="#b79cff" stroke="none"/>',sealOf=c=>`<svg class="${c}" viewBox="0 0 60 60" fill="none" stroke="#d9ae55" aria-hidden="true">${sealArt}</svg>`;
+const part=()=>`<i class="part"></i>${sealOf('sig')}`;
 const lay='<svg class="wires" aria-hidden="true"></svg><svg class="nodes" aria-hidden="true"></svg><div class="sparks" aria-hidden="true"></div>';
-const sec=(w,i)=>`<section class="proj${i%2?'':' flip'}" id="${w.id}"><i class="part"></i><div class="info"><h2>${w.name}</h2><p>${w.text}</p><ul>${w.tools.map(t=>`<li>${t}</li>`).join('')}</ul><a class="btn go" href="#${page(w)}">View</a></div>
+const sec=(w,i)=>`<section class="proj${i%2?'':' flip'}" id="${w.id}">${part()}<div class="info"><h2>${w.name}</h2><p>${w.text}</p><ul>${w.tools.map(t=>`<li>${t}</li>`).join('')}</ul><a class="btn go" href="#${page(w)}">View</a></div>
 <a class="view" href="#${page(w)}" aria-label="View ${w.name}">${port}<div class="bar">${w.name}</div><div class="screen">${show(film(w)||cover(w),w.name)}${gizmo}</div></a></section>`;
 $('home').innerHTML=`${lay}
-<header id="top"><div class="intro"><h1>${S.name.join('<br>')}</h1><p class="role">${S.role}</p><p>${rich(S.about)}</p><a class="btn" href="#work">See my work</a></div><button id="obj" aria-label="Change the object"><span>Click to change</span></button><dl>${S.skills.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></header>
-<section id="work"><i class="part"></i><div class="map"><h2>Selected work</h2><div class="grid big">${big.map(tile).join('')}</div>${sealOf('hub')}<div class="grid small">${small.map(tile).join('')}</div></div></section>
+<header id="top"><div class="intro"><h1>${S.name.join('<br>')}</h1><p class="role">${S.role}</p><p>${rich(S.about)}</p><a class="btn" href="#work">See my work</a></div><button id="obj" aria-label="Change the object"></button><div class="skills">${S.skills.map(([a,b])=>`<div><h2>${a}</h2><ul>${b.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div></header>
+<section id="work">${part()}<div class="map"><h2>Selected work</h2><div class="grid big">${big.map(tile).join('')}</div>${sealOf('hub')}<div class="grid small">${small.map(tile).join('')}</div></div></section>
 ${big.map(sec).join('')}
-<section id="more"><i class="part"></i><h2>Games and 3D</h2>${sealOf('hub2')}<div class="trio">${small.map(w=>`<div class="mini"><a class="tile" data-i="${S.work.indexOf(w)}" href="#${page(w)}" aria-label="View ${w.name}"><div class="bar">${w.name}<span>${w.tools[0]}</span></div>${pic(w)}</a><p>${w.pieces[0].line}</p><a class="btn go" href="#${page(w)}">View</a></div>`).join('')}</div></section>
-<section id="contact"><i class="part"></i><div class="sky" aria-hidden="true"></div><svg class="orbit" viewBox="0 0 800 800" fill="none" stroke="#d9ae55" aria-hidden="true"><g><circle cx="400" cy="400" r="390" stroke-dasharray="2 14" stroke-linecap="round"/><circle cx="400" cy="400" r="350" stroke-opacity=".55"/><path d="M400 50L703 575H97ZM400 750L97 225H703Z" stroke-opacity=".28"/></g><g class="rev"><circle cx="400" cy="400" r="300" stroke-dasharray="22 16"/><circle cx="400" cy="400" r="262" stroke="#b79cff" stroke-opacity=".6"/></g></svg>
-<div class="say"><h2>Contact</h2><p class="mail">${S.email}</p><div class="row"><a class="btn fill" href="mailto:${S.email}">Send an email</a><a href="${S.linkedin}">LinkedIn</a><a href="${S.github}">GitHub</a>${links(S)}</div></div></section>`;
+<section id="more" aria-label="Games and 3D">${part()}<div class="trio">${small.map(w=>`<div class="mini"><a class="tile" data-i="${S.work.indexOf(w)}" href="#${page(w)}" aria-label="View ${w.name}"><div class="bar">${w.name}<span>${w.tools[0]}</span></div>${pic(w)}</a><p>${w.pieces[0].line}</p><a class="btn go" href="#${page(w)}">View</a></div>`).join('')}</div></section>
+<section id="contact">${part()}<div class="say"><div><h2>Contact</h2><p class="goal">${S.goal}</p></div><div><p class="mail">${S.email}</p><div class="row"><a class="btn fill" href="mailto:${S.email}">Send an email</a><button class="btn" id="copy">Copy email</button>${S.reel?`<a class="btn" href="${S.reel}" target="_blank" rel="noopener">Watch reel</a>`:''}${S.resume?`<a class="btn" href="${S.resume}" target="_blank" rel="noopener">Resume</a>`:''}</div><div class="row"><a href="${S.linkedin}">LinkedIn</a><a href="${S.github}">GitHub</a></div></div></div></section>`;
 
-// Every box plays what is inside. The small ones on the map only when you point at them
-document.querySelectorAll('.tile').forEach((t,n)=>{const w=S.work[t.dataset.i],b=t.querySelector('.pic'),u=t.querySelectorAll('u'),name=t.querySelector('.bar span'),own=!t.closest('.grid.small')||touch;
+// Boxes on the map are still pictures until you point at them
+document.querySelectorAll('.tile').forEach((t,n)=>{const w=S.work[t.dataset.i],b=t.querySelector('.pic'),u=t.querySelectorAll('u'),name=t.querySelector('.bar span'),own=!t.closest('.map')||touch,rest=name?.textContent;
   const p=player(b,loop(w),{auto:own,skip:n%4*.8,on:i=>{u.forEach((x,j)=>x.classList.toggle('on',j==i));if(name&&many(w))name.textContent=w.pieces[i].name}});
-  if(!own&&!still){for(const e of['mouseenter','focus'])t.addEventListener(e,p.start);for(const e of['mouseleave','blur'])t.addEventListener(e,()=>{p.clear();u.forEach(x=>x.classList.remove('on'))})}});
+  if(!own&&!still){for(const e of['mouseenter','focus'])t.addEventListener(e,p.start);for(const e of['mouseleave','blur'])t.addEventListener(e,()=>{p.clear();u.forEach(x=>x.classList.remove('on'));if(name)name.textContent=rest})}});
+$('copy').addEventListener('click',async e=>{const b=e.target;try{await navigator.clipboard.writeText(S.email);b.textContent='Copied'}catch{b.textContent='Press Ctrl+C';const g=getSelection();g.selectAllChildren(document.querySelector('.mail'))}setTimeout(()=>b.textContent='Copy email',2000)});
 $('obj').addEventListener('click',()=>dustNext());for(const[e,v]of[['mouseenter',1],['mouseleave',0],['focus',1],['blur',0]])$('obj').addEventListener(e,()=>dustOver(v));
 
 // Clips only play while they are on screen
@@ -58,40 +59,29 @@ const boxes=o=>{const q=o.getBoundingClientRect(),f=e=>{let x=e.offsetWidth?e:nu
   let l=0,t=0,n=e;while(n&&n!=o){l+=n.offsetLeft;t+=n.offsetTop;n=n.offsetParent}return{l,r:l+e.offsetWidth,x:l+e.offsetWidth/2,t,b:t+e.offsetHeight,y:t+e.offsetHeight/2}};return s=>typeof s=='string'?[...o.querySelectorAll(s)].map(f):f(s)};
 // dot: [x, y, size, kind]. Kinds: 0 open, 1 filled, 2 big divider, 3 violet
 function paint(o,{P=[],thin=[],dot=[],run=[]}){const[w,n,k]=['.wires','.nodes','.sparks'].map(c=>o.querySelector(c)),W=o.clientWidth,H=o.offsetHeight;for(const e of[w,n]){e.setAttribute('viewBox',`0 0 ${W} ${H}`);e.style.height=H+'px'}
-  const dia=(a,b,r,c='')=>`<path d="M${a} ${b-r}L${a+r} ${b}L${a} ${b+r}L${a-r} ${b}Z" class="${c}"/>`,mark=([a,b,r=7,t=0])=>dia(a,b,r,['','f','f','v'][t])+(t==2?dia(a,b,r+7,'o'):'');
+  const dia=(a,b,r,c='')=>`<path d="M${a} ${b-r}L${a+r} ${b}L${a} ${b+r}L${a-r} ${b}Z" class="${c}"/>`,mark=([a,b,r=7,t=0])=>t==2?'':dia(a,b,r,['','f','f','v'][t]);
   w.innerHTML=thin.map(d=>`<path class="thin" d="${d}"/>`).join('')+P.map(d=>`<path d="${d}"/>`).join('')+dot.filter(d=>d[4]).map(mark).join('');n.innerHTML=dot.filter(d=>!d[4]).map(mark).join('');
   if(!still)k.innerHTML=run.map((d,i)=>`<i${i%3==1?' class="v"':''} style="offset-path:path('${d}');animation-delay:${-(i*1.7%5)}s"></i>`).join('')}
 function wires(){
-  if($('home').hidden)return;const o=$('home'),B=boxes(o),P=[],thin=[],dot=[],run=[],W=o.clientWidth,nar=innerWidth<=900;let px,py;
-  const parts=B('.part'),bt=B('.grid.big .tile'),sm=B('.grid.small .tile'),top=B($('top')),h=top.b,first=parts[0];
-  // first screen: strands that pass behind the name, meet in knots and run round the object
-  if(!nar){const ob=B($('obj')),R=Math.min(ob.r-ob.l,ob.b-ob.t)*.56,k1=[W*.3,h*.17],k2=[W*.55,h*.24],k3=[W*.47,h*.77],k4=[W*.2,h*.8];
-    const a=`M0 ${h*.21}C${W*.1} ${h*.21} ${W*.16} ${k1[1]} ${k1[0]} ${k1[1]}S${W*.47} ${k2[1]} ${k2[0]} ${k2[1]}C${W*.62} ${h*.24} ${ob.x-R*.9} ${ob.y-R*1.05} ${ob.x} ${ob.y-R*1.05}S${W-30} ${ob.y-R*.5} ${W} ${h*.3}`;
-    const c=`M0 ${h*.83}C${W*.07} ${h*.83} ${W*.1} ${k4[1]} ${k4[0]} ${k4[1]}S${W*.4} ${k3[1]} ${k3[0]} ${k3[1]}C${W*.58} ${k3[1]} ${ob.x-R*.9} ${ob.y+R*1.08} ${ob.x} ${ob.y+R*1.08}S${W*.94} ${h*.72} ${W} ${h*.78}`;
-    P.push(a,c);run.push(a,c);
-    thin.push(`M0 ${h*.14}C${W*.12} ${h*.14} ${W*.18} ${k1[1]} ${k1[0]} ${k1[1]}S${W*.42} ${h*.1} ${W*.5} ${h*.13}S${W*.7} ${h*.02} ${W*.76} 0`,`M${k2[0]} ${k2[1]}C${W*.6} ${h*.36} ${W*.6} ${h*.62} ${k3[0]} ${k3[1]}`,`M${k4[0]} ${k4[1]}C${W*.3} ${h*.83} ${W*.6} ${h*.84} ${W*.68} ${h*.9}S${W*.9} ${h*.86} ${W} ${h*.92}`,`M${k2[0]} ${k2[1]}C${W*.6} ${h*.2} ${W*.62} ${h*.12} ${W*.68} ${h*.1}`);
-    dot.push([...k1,8,3,1],[...k2,8,2,1],[...k3,8,2,1],[...k4,7,0,1],[W*.5,h*.13,4,1,1],[W*.68,h*.1,4,1,1],[W*.68,h*.9,5,3,1],[ob.x,ob.y-R*1.05,6,0,1],[ob.x,ob.y+R*1.08,6,0,1]);
-    const by=ob.y+R*1.08,d=`M${ob.x} ${by}C${ob.x} ${h*.985} ${W*.6} ${h*.955} ${first.x+30} ${h*.972}Q${first.x} ${h*.978} ${first.x} ${first.t}`;P.push(d);run.push(d);dot.push([first.x,first.t,9,2])}
+  if($('home').hidden)return;const o=$('home'),B=boxes(o),P=[],thin=[],dot=[],run=[],nar=innerWidth<=900;let px,py;
+  const parts=B('.part'),bt=B('.grid.big .tile'),sm=B('.grid.small .tile'),first=parts[0];
   if(nar||bt.length!=4){const rows=[];for(const t of[...bt,...sm]){const r=rows.at(-1);r&&Math.abs(r[0].t-t.t)<4?r.push(t):rows.push([t])}
     rows.forEach((r,i)=>{r.forEach((t,j)=>r[j+1]&&P.push(`M${t.r} ${t.y}H${r[j+1].l}`));const n=rows[i+1];if(n)P.push(S1(r[0].x,r[0].b,n[0].x,n[0].t))});const L=rows.at(-1);px=L.at(-1).x;py=L.at(-1).b}
   else{const c=B(o.querySelector('.hub')),x=c.x,y=c.y,G=9;
     const drop=S1(first.x,first.t,x,bt[0].t-10)+`V${y}`;P.push(drop);run.push(drop);
-    // four branches from the seal, each with two thin strands beside it
-    bt.forEach((t,i)=>{const e=i%2?t.l:t.r,s=i%2?1:-1,q=k=>{const v=t.y+k;return`M${x+s*3} ${y}C${x+s*3} ${y+(v-y)*.62} ${x+s*4} ${v} ${e} ${v}`};P.push(q(0));run.push(q(0));for(const k of[-26,26]){thin.push(q(k));dot.push([e-s*G,t.y+k,4,1,1])}});
-    // right side: three strands to the small boxes
+    // one clean line to each box, all with the same weight
+    bt.forEach((t,i)=>{const e=i%2?t.l:t.r,s=i%2?1:-1,q=`M${x+s*8} ${y}V${y+(t.y-y)*.45}C${x+s*8} ${y+(t.y-y)*.85} ${x+s*8} ${t.y} ${e} ${t.y}`;P.push(q);run.push(q);dot.push([e-s*G,t.y,5,0,1])});
+    // right side: three lines to the small boxes
     const m=(bt[1].r+sm[0].l)/2;sm.forEach((t,i)=>{const v=y+(i-(sm.length-1)/2)*8,d=`M${x} ${y}C${x+30} ${y} ${x+30} ${v} ${x+60} ${v}H${bt[1].r+4}C${m+8} ${v} ${m-8} ${t.y} ${t.l} ${t.y}`;P.push(d);run.push(d);dot.push([t.l-G,t.y,5,0,1])});
-    // left side: the same three strands, curling back into the big boxes
-    const l=bt[0].l,f=Math.min(58,l-14);[[-1,bt[0]],[1,bt[2]]].forEach(([s,t])=>{const v=y+s*8,d=`M${x} ${y}C${x-30} ${y} ${x-30} ${v} ${x-60} ${v}H${l+4}C${l-f*1.25} ${v} ${l-f*1.25} ${t.y} ${l} ${t.y}`;P.push(d);run.push(d);dot.push([l-G,t.y,5,0,1]);
-      for(const k of[-26,26]){thin.push(`M${l+4} ${v}C${l-f*(1.25+k*s/90)} ${v} ${l-f*(1.25+k*s/90)} ${t.y+k} ${l} ${t.y+k}`);dot.push([l-G,t.y+k,4,1,1])}});
+    // left side: the same three
+    const l=bt[0].l,f=Math.min(58,l-14);[[-1,bt[0]],[1,bt[2]]].forEach(([s,t])=>{const v=y+s*8,d=`M${x} ${y}C${x-30} ${y} ${x-30} ${v} ${x-60} ${v}H${l+4}C${l-f*1.25} ${v} ${l-f*1.25} ${t.y} ${l} ${t.y}`;P.push(d);run.push(d);dot.push([l-G,t.y,5,0,1])});
     const mid=`M${x} ${y}H0`;P.push(mid);run.push(mid);px=x;py=y}
   const fr=[...document.querySelectorAll('.proj')],v=fr.map(s=>B(s.querySelector('.view')));
   fr.forEach((s,i)=>{const d=parts[i+1],n=v[i],a=i||nar||bt.length!=4?S1(px,py,d.x,d.t):`M${px} ${py}V${bt[3].b}`+S1(px,bt[3].b,d.x,d.t).replace('M','L'),b=S1(d.x,d.t,n.x,n.t);P.push(a,b);run.push(join(a,b));dot.push([d.x,d.t,9,2],[n.x,n.t]);px=n.x;py=n.b;if(nar)py=B(s).b-10;else dot.push([px,py])});
-  // the last three
-  const d=parts.at(-2),c=B(o.querySelector('.hub2')),e=parts.at(-1),tr=B('.trio .tile'),mi=B('.mini'),t2=B(o.querySelector('#more h2')),a=S1(px,py,d.x,d.t),b=S1(d.x,d.t,c.x,t2.t-14);P.push(a,b,`M${c.x} ${t2.b+4}V${c.y}`);run.push(join(a,b));dot.push([d.x,d.t,9,2],[c.x,t2.t-14]);
-  if(nar)tr.forEach((t,i)=>{P.push(S1(i?mi[i-1].x:c.x,i?mi[i-1].b:c.y,t.x,t.t));dot.push([t.x,t.t])});
-  else tr.forEach((t,i)=>{for(const k of[-18,0,18]){const q=S1(c.x+k*.3,c.y,t.x+k,t.t);k?thin.push(q):(P.push(q),run.push(q))}dot.push([t.x,t.t],[t.x-18,t.t,4,1],[t.x+18,t.t,4,1])});
-  const h2=B(o.querySelector('#contact h2')),z=nar?S1(mi.at(-1).x,mi.at(-1).b+8,e.x,e.t):'';
-  if(nar)P.push(z);else mi.forEach(t=>P.push(S1(t.x,t.b+14,e.x,e.t)));const y=S1(e.x,e.t,h2.x,h2.t-24);P.push(y);run.push(y);dot.push([e.x,e.t,9,2],[h2.x,h2.t-24]);
+  // the last three: the symbol on the partition splits into one line each, and they meet again at the end
+  const d=parts.at(-2),e=parts.at(-1),tr=B('.trio .tile'),mi=B('.mini'),a=S1(px,py,d.x,d.t);P.push(a);run.push(a);
+  tr.forEach((t,i)=>{const q=nar&&i?S1(mi[i-1].x,mi[i-1].b,t.x,t.t):S1(d.x,d.t,t.x,t.t);P.push(q);run.push(q);dot.push([t.x,t.t])});
+  (nar?mi.slice(-1):mi).forEach(t=>{const q=S1(t.x,t.b+14,e.x,e.t);P.push(q);run.push(q)});
   paint(o,{P,thin,dot,run})}
 
 // ---------- project pages ----------
@@ -104,25 +94,30 @@ const bar=t=>`<div class="bar">${t}</div>`;
 let cur=null,at=-1;
 // Page 1: everything in one video. Page 2: pick one, step through its versions. Page 3: how it was made
 function build(w){cur=w;at=-1;const n=S.work[(S.work.indexOf(w)+1)%S.work.length],one=!many(w)&&w.pieces[0];
-  $('page').innerHTML=`${lay}<section class="pan" id="p1"><div class="head"><h1>${w.name}</h1><p>${one?one.line:w.text}</p></div><div class="frame hero">${port}<div class="m">${show(film(w)||cover(w),w.name,0)}</div></div></section>
-${one?'':`<section class="pan" id="p2"><i class="part"></i><div class="pick" role="group" aria-label="Choose one">${w.pieces.map((p,k)=>`<button data-k="${k}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3L92 26V74L50 97L8 74V26Z"/></svg><img src="${src(jpg(p.clip))}" alt=""><span>${p.name}</span></button>`).join('')}</div>
-<div class="stage"><button class="side" data-d="-1" aria-label="Previous version">&#8249;</button><div class="frame main">${port}<div class="m"></div><div class="which"></div></div><button class="side" data-d="1" aria-label="Next version">&#8250;</button></div><div class="cap"><h2></h2><p></p></div></section>`}
-<section class="pan" id="p3"><i class="part"></i>${sealOf('seal')}<div id="how"></div><div class="foot"><a class="btn" href="#${w.size=='big'?w.id:'more'}">Back</a><a class="btn fill" href="#${page(n)}">Next: ${n.name}</a></div></section>`;
+  $('page').innerHTML=`${lay}<section class="pan" id="p1"><div class="head"><h1>${w.name}</h1><p>${one?one.line:w.text}</p></div><div class="stage"><button class="side" data-d="-1" aria-label="Previous part">&#8249;</button><div class="frame hero">${port}<div class="m">${show(film(w)||cover(w),w.name,0)}</div><div class="which"></div></div><button class="side" data-d="1" aria-label="Next part">&#8250;</button></div></section>
+${one?'':`<section class="pan" id="p2">${part()}<div class="pick" role="group" aria-label="Choose one">${w.pieces.map((p,k)=>`<button data-k="${k}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3L92 26V74L50 97L8 74V26Z"/></svg><img src="${src(jpg(p.clip))}" alt=""><span>${p.name}</span></button>`).join('')}</div>
+<div class="stage"><button class="side" data-d="-1" aria-label="Previous version">&#8249;</button><div class="frame main">${port}<div class="m"></div><div class="which"></div></div><button class="side" data-d="1" aria-label="Next version">&#8250;</button></div><p class="cap"></p></section>`}
+<section class="pan" id="p3">${part()}<div id="how"></div><div class="foot"><a class="btn" href="#${w.size=='big'?w.id:'more'}">Back</a><a class="btn fill" href="#${page(n)}">Next: ${n.name}</a></div></section>`;
   if(!film(w)&&loop(w).length>1)player($('page').querySelector('.hero .m'),loop(w));
-  if(one){how(one);watch($('page'));tree()}else{watch($('page'));$('page').querySelectorAll('.pick button').forEach((b,k)=>b.addEventListener('click',()=>{history.replaceState(null,'','#'+w.pieces[k].id);pick(k)}));$('page').querySelectorAll('.side').forEach(b=>b.addEventListener('click',()=>step(+b.dataset.d)))}}
+  if(one){how(one);watch($('page'));tree()}else{watch($('page'));$('page').querySelectorAll('.pick button').forEach((b,k)=>b.addEventListener('click',()=>{history.replaceState(null,'','#'+w.pieces[k].id);pick(k)}));$('page').querySelectorAll('#p2 .side').forEach(b=>b.addEventListener('click',()=>step(+b.dataset.d)))}skip(w)}
+// The side buttons on the top video jump between its parts
+const dots=(n,i,name)=>`<b>${name}</b>${Array.from({length:n},(_,k)=>`<i${k==i?' class="on"':''}></i>`).join('')}`;
+function skip(w){const p=$('p1'),v=p.querySelector('video'),M=w.marks,bs=p.querySelectorAll('.side');if(!v||!M){bs.forEach(b=>b.hidden=true);return}let was=-1;
+  const now=()=>{let i=0;M.forEach((m,k)=>{if(v.currentTime>=m[0]-.35)i=k});return i},draw=()=>{const i=now();if(i!=was)p.querySelector('.which').innerHTML=dots(M.length,was=i,M[i][1])};
+  v.addEventListener('timeupdate',draw);draw();bs.forEach(b=>b.addEventListener('click',()=>{v.preload='auto';v.currentTime=M[(now()+ +b.dataset.d+M.length)%M.length][0]+.02;draw();v.animate([{opacity:.25},{opacity:1}],450);if(!still)v.play().catch(()=>{})}))}
 function how(p){const h=$('how');h.innerHTML=`<div class="boxes n${p.boxes.length}">${p.boxes.map(box).join('')}</div>${p.did?`<p class="did">${p.did}</p>`:''}`;watch(h);h.querySelectorAll('.photos').forEach(spin);const c=h.querySelector('.play');if(c)dissolve(c)}
 const views=p=>p.views||[[p.main,p.name]];let vi=0;
 function view(dir){const p=cur.pieces[at],V=views(p),m=$('page').querySelector('.main .m'),old=m.lastElementChild,n=document.createElement('div');n.className='live';n.innerHTML=show(V[vi][0],V[vi][1],0);m.append(n);watch(n);[...m.children].slice(0,-2).forEach(x=>x.remove());swap(n,old,dir);
-  $('page').querySelector('.which').innerHTML=V.length>1?`<b>${V[vi][1]}</b>${V.map((_,i)=>`<i${i==vi?' class="on"':''}></i>`).join('')}`:'';$('page').querySelectorAll('.side').forEach(b=>b.hidden=V.length<2)}
+  $('page').querySelector('.main .which').innerHTML=V.length>1?dots(V.length,vi,V[vi][1]):'';$('page').querySelectorAll('#p2 .side').forEach(b=>b.hidden=V.length<2)}
 function step(d){const n=views(cur.pieces[at]).length;vi=(vi+d+n)%n;view(d)}
 function pick(k){if(k==at)return;const p=cur.pieces[k],d=k<at?-1:1;at=k;vi=0;$('page').querySelectorAll('.pick button').forEach((b,i)=>b.setAttribute('aria-pressed',i==k));view(d);
-  const c=$('page').querySelector('.cap');c.children[0].textContent=p.name;c.children[1].textContent=p.line;how(p);if(!still)$('how').animate([{opacity:0},{opacity:1}],600);tree()}
-function tree(){if($('page').hidden||!cur)return;const o=$('page'),B=boxes(o),P=[],thin=[],dot=[],run=[],pt=B('.part'),hero=B(o.querySelector('.hero')),kn=B('.pick button'),seal=B(o.querySelector('.seal'));let x=hero.x,y=hero.b;
-  const to=(d)=>{const a=S1(x,y,d.x,d.t);P.push(a);run.push(a);dot.push([x,y],[d.x,d.t,9,2]);x=d.x;y=d.t};to(pt[0]);
-  if(kn.length){const f=B(o.querySelector('.main')),h=kn[0].t+46;thin.push(`M${kn[0].x} ${h}H${kn.at(-1).x}`);kn.forEach((b,i)=>{const q=S1(x,y,b.x,b.t+4);i==at?P.push(q):thin.push(q);if(i==at){const z=S1(b.x,b.b+4,f.x,f.t);P.push(z);run.push(q,z);dot.push([f.x,f.t])}});x=f.x;y=f.b;
-    const c=B(o.querySelector('.cap'));P.push(S1(x,y,c.x,c.t-6));y=c.b+8;to(pt[1]);dot.splice(-2,1)}
-  const s=S1(x,y,seal.x,seal.y);P.push(s);run.push(s);x=seal.x;y=seal.b;const rows=[];B('.box').forEach(q=>{const l=rows.at(-1);l&&Math.abs(l[0].t-q.t)<4?l.push(q):rows.push([q])});
-  rows.forEach(r=>{r.forEach(q=>{const a=S1(x,y,q.x,q.t);P.push(a);run.push(a);dot.push([q.x,q.t]);if(innerWidth>900)for(const k of[-16,16]){thin.push(S1(x,y,q.x+k,q.t));dot.push([q.x+k,q.t,4,1])}});const w=r.at(-1);x=w.x;y=w.b});paint(o,{P,thin,dot,run})}
+  $('page').querySelector('.cap').textContent=p.line;how(p);if(!still)$('how').animate([{opacity:0},{opacity:1}],600);tree()}
+function tree(){if($('page').hidden||!cur)return;const o=$('page'),B=boxes(o),P=[],thin=[],dot=[],run=[],pt=B('.part'),hero=B(o.querySelector('.hero')),kn=B('.pick button');let x=hero.x,y=hero.b;
+  const to=(d)=>{const a=S1(x,y,d.x,d.t);P.push(a);run.push(a);dot.push([x,y]);x=d.x;y=d.t};to(pt[0]);
+  if(kn.length){const f=B(o.querySelector('.main')),h=kn[0].t+kn[0].r/2-kn[0].l/2;thin.push(`M${kn[0].x} ${h}H${kn.at(-1).x}`);kn.forEach((b,i)=>{const q=S1(x,y,b.x,b.t+4);i==at?P.push(q):thin.push(q);if(i==at){const z=S1(b.x,b.b+4,f.x,f.t);P.push(z);run.push(q,z);dot.push([f.x,f.t])}});x=f.x;y=f.b;
+    const c=B(o.querySelector('.cap'));P.push(S1(x,y,c.x,c.t-6));y=c.b+8;to(pt[1]);dot.pop()}
+  const rows=[];B('.box').forEach(q=>{const l=rows.at(-1);l&&Math.abs(l[0].t-q.t)<4?l.push(q):rows.push([q])});
+  rows.forEach(r=>{r.forEach(q=>{const a=S1(x,y,q.x,q.t);P.push(a);run.push(a);dot.push([q.x,q.t]);});const w=r.at(-1);x=w.x;y=w.b});paint(o,{P,thin,dot,run})}
 // Photos on a ring. They turn by themselves, stop when you touch them, and open on click
 function spin(b){const a=b.querySelector('.in'),ph=[...a.children],n=ph.length;let at=0,to=0,wait=0,hold=0,last=0;
   const put=()=>{const W=a.clientWidth,H=a.clientHeight;ph.forEach((m,i)=>{const r=(i-at)/n*6.28319,z=Math.cos(r),q=(z+1)/2,w=Math.min(W*.92,H*.8/.62)*(.45+.55*q),h=w*(W<560?.7:.62);m.style.cssText=`width:${w}px;height:${h}px;transform:translate(${W/2+Math.sin(r)*W*.3-w/2}px,${H*(.3+.22*q)-h/2}px);z-index:${Math.round(z*50+60)};filter:brightness(${.28+.72*q*q})`;m.classList.toggle('front',z>.97)})};
