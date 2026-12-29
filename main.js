@@ -58,18 +58,11 @@ watch($('home'));
 
 // ---------- the gold lines ----------
 const S1=(x1,y1,x2,y2)=>{const m=(y1+y2)/2;return`M${x1} ${y1}C${x1} ${m} ${x2} ${m} ${x2} ${y2}`},join=(a,b)=>a+b.replace(/^M[^A-Z]*/,'');
-// Five ways to get from one page to the next, so no two feel the same
-function link(kind,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,s=dx<0?-1:1,far=Math.abs(dx)>40;if(!far&&kind!=2&&kind!=3)kind=0;
-  const at=t=>{const u=1-t,m=(y1+y2)/2;return[u*u*u*x1+3*u*u*t*x1+3*u*t*t*x2+t*t*t*x2,u*u*u*y1+3*u*u*t*m+3*u*t*t*m+t*t*t*y2]},side=(t,k)=>{const[a,b]=at(t),[c,d]=at(Math.min(1,t+.01)),[e,f]=at(Math.max(0,t-.01)),l=Math.hypot(c-e,d-f)||1;return[a-(d-f)/l*k,b+(c-e)/l*k]};
-  // 1: a circuit board track with cut corners
-  if(kind==1){const c=Math.min(20,dy*.2),m=(y1+y2)/2;return far?{P:[`M${x1} ${y1}V${m-c}L${x1+s*c} ${m}H${x2-s*c}L${x2} ${m+c}V${y2}`],dot:[[(x1+x2)/2,m,5,3,1]]}:{P:[`M${x1} ${y1}V${m-2*c}L${x1+c} ${m-c}V${m+c}L${x1} ${m+2*c}V${y2}`],dot:[[x1+c,m,4,3,1]]}}
-  // 2: splits in two and closes again
-  if(kind==2)return far?{P:[`M${x1} ${y1}C${x1} ${y1+dy*.95} ${x1+dx*.35} ${y2-dy*.12} ${x2} ${y2}`,`M${x1} ${y1}C${x1+dx*.65} ${y1+dy*.12} ${x2} ${y1+dy*.05} ${x2} ${y2}`],dot:[]}:{P:[-1,1].map(k=>`M${x1} ${y1}C${x1+k*26} ${y1+dy*.35} ${x1+k*26} ${y2-dy*.35} ${x2} ${y2}`),dot:[]};
-  // 3: two strands twisted round each other
-  if(kind==3){const n=far?4:3,N=60,P=[-1,1].map(k=>'M'+Array.from({length:N+1},(_,i)=>side(i/N,k*11*Math.sin(i/N*n*Math.PI)).map(v=>v.toFixed(1)).join(' ')).join('L')),dot=[];for(let i=1;i<n;i++)dot.push([...at(i/n),4,1,1]);return{P,dot}}
-  // 4: a constellation, straight lines from star to star
-  if(kind==4){const p=[[x1,y1],side(.27,far?15:-15),side(.5,far?-17:15),side(.74,far?14:-12),[x2,y2]];return{P:['M'+p.map(q=>q.join(' ')).join('L')],dot:p.slice(1,4).map((q,i)=>[...q,i==1?6:4,i==1?3:1,1])}}
-  return{P:[S1(x1,y1,x2,y2)],dot:[]}}
+// Two gold strands twisted round each other, with a diamond at every crossing
+function link(x1,y1,x2,y2){const far=Math.abs(x2-x1)>40,n=far?4:3,N=60,P=[-1,1].map(()=>[]),dot=[];
+  const at=t=>{const u=1-t,m=(y1+y2)/2;return[u*u*u*x1+3*u*u*t*x1+3*u*t*t*x2+t*t*t*x2,u*u*u*y1+3*u*u*t*m+3*u*t*t*m+t*t*t*y2]};
+  for(let i=0;i<=N;i++){const t=i/N,[a,b]=at(t),[c,d]=at(Math.min(1,t+.01)),[e,f]=at(Math.max(0,t-.01)),l=Math.hypot(c-e,d-f)||1,k=Math.min(11,Math.abs(y2-y1)*.13)*Math.sin(t*n*Math.PI);P.forEach((p,q)=>{const s=q?k:-k;p.push((a-(d-f)/l*s).toFixed(1)+' '+(b+(c-e)/l*s).toFixed(1))})}
+  for(let i=1;i<n;i++)dot.push([...at(i/n),4,1,1]);return{P:P.map(p=>'M'+p.join('L')),dot}}
 const boxes=o=>{const q=o.getBoundingClientRect(),f=e=>{let x=e.offsetWidth?e:null;const r=e.getBoundingClientRect();if(!x)return{l:r.left-q.left,r:r.right-q.left,x:r.left-q.left+r.width/2,t:r.top-q.top,b:r.bottom-q.top,y:r.top-q.top+r.height/2};
   // offset sizes ignore the hover zoom, so the lines never jump
   let l=0,t=0,n=e;while(n&&n!=o){l+=n.offsetLeft;t+=n.offsetTop;n=n.offsetParent}return{l,r:l+e.offsetWidth,x:l+e.offsetWidth/2,t,b:t+e.offsetHeight,y:t+e.offsetHeight/2}};return s=>typeof s=='string'?[...o.querySelectorAll(s)].map(f):f(s)};
@@ -93,10 +86,10 @@ function wires(){
     const l=bt[0].l,f=Math.min(58,l-14);[[-1,bt[0]],[1,bt[2]]].forEach(([s,t])=>{const v=y+s*8,d=`M${x} ${y}C${x-30} ${y} ${x-30} ${v} ${x-60} ${v}H${l+4}C${l-f*1.25} ${v} ${l-f*1.25} ${t.y} ${l} ${t.y}`;P.push(d);run.push(d);dot.push([l-G,t.y,5,0,1])});
     const mid=`M${x} ${y}H0`;fade.push([mid,0,y,l,y]);run.push(mid);px=x;py=y}
   const fr=[...document.querySelectorAll('.proj')],v=fr.map(s=>B(s.querySelector('.view')));
-  const go=(k,a,b,c,d)=>{const l=link(k,a,b,c,d);P.push(...l.P);run.push(l.P[0]);dot.push(...l.dot)};
-  fr.forEach((s,i)=>{const d=parts[i+1],n=v[i],k=i%5;if(!i&&!nar&&bt.length==4){P.push(`M${px} ${py}V${bt[3].b}`);py=bt[3].b}go(k,px,py,d.x,d.t);go(k,d.x,d.t,n.x,n.t);dot.push([n.x,n.t]);px=n.x;py=n.b;if(nar)py=B(s).b-10;else dot.push([px,py])});
+  const go=(a,b,c,d)=>{const l=link(a,b,c,d);P.push(...l.P);run.push(l.P[0]);dot.push(...l.dot)};
+  fr.forEach((s,i)=>{const d=parts[i+1],n=v[i];if(!i&&!nar&&bt.length==4){P.push(`M${px} ${py}V${bt[3].b}`);py=bt[3].b}go(px,py,d.x,d.t);go(d.x,d.t,n.x,n.t);dot.push([n.x,n.t]);px=n.x;py=n.b;if(nar)py=B(s).b-10;else dot.push([px,py])});
   // the last three: the symbol on the partition splits into one line each, and they meet again at the end
-  const d=parts.at(-2),e=parts.at(-1),tr=B('.trio .tile'),mi=B('.mini'),_=go(4,px,py,d.x,d.t);
+  const d=parts.at(-2),e=parts.at(-1),tr=B('.trio .tile'),mi=B('.mini');go(px,py,d.x,d.t);
   tr.forEach((t,i)=>{const q=nar&&i?S1(mi[i-1].x,mi[i-1].b,t.x,t.t):S1(d.x,d.t,t.x,t.t);P.push(q);run.push(q);dot.push([t.x,t.t-7,6,0,1])});
   (nar?mi.slice(-1):mi).forEach(t=>{const q=S1(t.x,t.b+6,e.x,e.t);fade.push([q,0,t.b+6,0,t.b+60]);run.push(q)});
   paint(o,{P,thin,dot,run,fade})}
@@ -130,7 +123,7 @@ function step(d){const n=views(cur.pieces[at]).length;vi=(vi+d+n)%n;view(d)}
 function pick(k){if(k==at)return;const p=cur.pieces[k],d=k<at?-1:1;at=k;vi=0;$('page').querySelectorAll('.pick button').forEach((b,i)=>b.setAttribute('aria-pressed',i==k));view(d);
   $('page').querySelector('.cap').textContent=p.line;how(p);if(!still)$('how').animate([{opacity:0},{opacity:1}],600);tree()}
 function tree(){if($('page').hidden||!cur)return;const o=$('page'),B=boxes(o),P=[],thin=[],dot=[],run=[],fade=[],pt=B('.part'),hero=B(o.querySelector('.hero')),kn=B('.pick button');let x=hero.x,y=hero.b;
-  const to=d=>{const l=link(1+S.work.indexOf(cur)%4,x,y,d.x,d.t);P.push(...l.P);run.push(l.P[0]);dot.push([x,y],...l.dot);x=d.x;y=d.t};to(pt[0]);
+  const to=d=>{const l=link(x,y,d.x,d.t);P.push(...l.P);run.push(l.P[0]);dot.push([x,y],...l.dot);x=d.x;y=d.t};to(pt[0]);
   if(kn.length){const f=B(o.querySelector('.main')),h=kn[0].t+kn[0].r/2-kn[0].l/2;thin.push(`M${kn[0].x} ${h}H${kn.at(-1).x}`);kn.forEach((b,i)=>{const q=S1(x,y,b.x,b.t+4);i==at?P.push(q):thin.push(q);if(i==at){const z=S1(b.x,b.b+4,f.x,f.t);fade.push([z,0,b.b+4,0,b.b+4+(f.t-b.b)*.62]);run.push(q,z);dot.push([f.x,f.t])}});x=f.x;y=f.b;
     const c=B(o.querySelector('.cap')),q=pt[1];fade.push([`M${x} ${y}V${c.t-4}`,0,c.t-4,0,y],[`M${c.x} ${c.b+4}V${q.t}`,0,c.b+4,0,q.t-20]);run.push(`M${c.x} ${c.b+4}V${q.t}`);x=q.x;y=q.t}
   const rows=[];B('.box').forEach(q=>{const l=rows.at(-1);l&&Math.abs(l[0].t-q.t)<4?l.push(q):rows.push([q])});
