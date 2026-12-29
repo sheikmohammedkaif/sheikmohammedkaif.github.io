@@ -5,37 +5,45 @@ const show=(f,n,lazy=1)=>isV(f)?`<video src="${src(f)}" poster="${src(jpg(f))}" 
 const links=s=>`${s.resume?`<a href="${s.resume}" target="_blank" rel="noopener">Resume</a>`:''}`;
 $('nav').innerHTML=`<a class="logo" href="#top" aria-label="Home">SMK</a><div>${S.reel?`<a class="reel" href="${S.reel}" target="_blank" rel="noopener">Watch reel</a>`:''}${links(S)}<a href="#contact">Contact</a><a href="#top">Home</a></div>`;
 
+// Plays a list of clips one after another. The next one slides in from below, or from above when you go back
+const lives=new WeakMap(),onscreen=new IntersectionObserver(es=>es.forEach(e=>{const p=lives.get(e.target);e.isIntersecting?p.start():p.stop()}),{threshold:.25});
+function player(el,items,{on=()=>{},auto=1}={}){
+  let k=-1,run=0,id=0,tm,live=null;
+  const next=()=>run&&go((k+1)%items.length);
+  const wait=()=>{clearTimeout(tm);if(items.length>1&&!isV(items[k]))tm=setTimeout(next,3000)};
+  const go=(i,dir=1)=>{const me=++id,f=items[i],v=isV(f),n=document.createElement(v?'video':'img');clearTimeout(tm);n.className='live';
+    const put=()=>{n.oncanplay=null;if(me!=id)return;const old=live;live=n;k=i;el.append(n);on(i);
+      if(old&&!still){const o={duration:560,easing:'cubic-bezier(.65,0,.2,1)',fill:'forwards'};n.animate([{transform:`translateY(${dir*100}%)`},{transform:'none'}],o);old.animate([{transform:'none'},{transform:`translateY(${-dir*100}%)`}],o).onfinish=()=>old.remove()}else old?.remove();
+      if(v){if(run)n.play().catch(()=>{})}else wait()};
+    n.onerror=()=>{if(me==id)tm=setTimeout(()=>{k=i;next()},1500)};
+    if(v){n.muted=n.playsInline=true;n.loop=items.length<2;n.preload='auto';n.onended=next;n.oncanplay=put;n.src=src(f);n.load()}else{n.alt='';n.src=src(f);n.decode().then(put,n.onerror)}};
+  const p={start(){if(run)return;run=1;if(!live)go(0);else if(isV(items[k]))live.play().catch(()=>{});else wait()},stop(){run=0;id++;clearTimeout(tm);if(live&&isV(items[k]))live.pause()},clear(){p.stop();live?.remove();live=null;k=-1},go};
+  lives.set(el,p);if(auto&&!still)onscreen.observe(el);return p}
+
 // ---------- home ----------
-const port='<i class="port l"></i><i class="port r"></i>',first=w=>w.cover||(isV(w.hover[0][0])?jpg(w.hover[0][0]):w.pieces[0].main);
-const tile=(w,i)=>`<a class="tile ${w.size} ${w.look||''}" data-i="${i}" href="#${w.size=='big'?w.id:w.pieces[0].id}">${port}<div class="bar">${w.name}<span>${w.size=='big'?w.tools.join(', '):''}</span></div><div class="pic"><img src="${src(first(w))}" alt="${w.name}"><div class="ticks"></div></div></a>`;
+const loop=w=>w.loop||w.pieces.map(p=>p.clip),cover=w=>w.cover||jpg(loop(w)[0]),many=w=>w.pieces.length>1,page=w=>many(w)?w.id+'-all':w.pieces[0].id;
+const port='<i class="port l"></i><i class="port r"></i>';
+const tile=w=>`<a class="tile ${w.look||''}" data-i="${S.work.indexOf(w)}" href="#${w.size=='big'?w.id:page(w)}">${port}<div class="bar">${w.name}${w.size=='big'?`<span>${many(w)?w.pieces[0].name:w.tools[0]}</span>`:''}</div><div class="pic"><img src="${src(cover(w))}" alt="${w.name}"><div class="ticks">${loop(w).length>1?loop(w).map(()=>'<u></u>').join(''):''}</div></div></a>`;
 const big=S.work.filter(w=>w.size=='big'),small=S.work.filter(w=>w.size!='big');
 const gizmo='<svg class="axis" viewBox="0 0 92 92" aria-hidden="true"><path stroke="#e0584f" d="M40 52L78 62"/><path stroke="#8fce5a" d="M40 52V14"/><path stroke="#5b9bea" d="M40 52L14 70"/></svg>';
-const sec=(w,i)=>`<section class="proj${i%2?'':' flip'}" id="${w.id}"><div class="info"><h2>${w.name}</h2><p>${w.text}</p><ul>${w.tools.map(t=>`<li>${t}</li>`).join('')}</ul></div>
-<div class="view"><i class="port l"></i><i class="port r"></i><div class="bar"><b>${w.pieces[0].name}</b>${w.pieces.length>1?`<div class="tabs">${w.pieces.map((p,k)=>`<button data-w="${w.id}" data-k="${k}" aria-pressed="${!k}">${p.name}</button>`).join('')}</div>`:''}</div><div class="screen"><div class="m">${show(w.pieces[0].main,w.pieces[0].name)}</div>${gizmo}</div></div>
-<a class="btn go" href="#${w.pieces[0].id}">View</a></section>`;
-$('home').innerHTML=`<svg id="wires" aria-hidden="true"></svg>
+const sealArt='<circle cx="30" cy="30" r="28" fill="#060505"/><circle cx="30" cy="30" r="22" stroke-dasharray="1.5 5"/><path d="M30 11L46.500 39.500H13.500ZM30 49L13.500 20.500H46.500Z"/><circle cx="30" cy="30" r="6" fill="#d9ae55"/>';
+const sec=(w,i)=>`<section class="proj${i%2?'':' flip'}" id="${w.id}"><i class="part"></i><div class="info"><h2>${w.name}</h2><p>${w.text}</p><ul>${w.tools.map(t=>`<li>${t}</li>`).join('')}</ul><a class="btn go" href="#${page(w)}">View</a></div>
+<div class="view">${port}${many(w)?`<div class="tabs auto" role="group" aria-label="${w.name}">${w.pieces.map((p,k)=>`<button data-k="${k}" aria-pressed="${!k}">${p.name}</button>`).join('')}</div>`:`<div class="bar">${w.name}</div>`}<div class="screen"><div class="m"><img src="${src(cover(w))}" alt="${w.name}"></div>${gizmo}</div></div></section>`;
+$('home').innerHTML=`<svg id="wires" aria-hidden="true"></svg><svg id="nodes" aria-hidden="true"></svg><div id="sparks" aria-hidden="true"></div>
 <header id="top"><div class="intro"><h1>${S.name.join('<br>')}</h1><p class="role">${S.role}</p><p>${S.about}</p><a class="btn" href="#work">See my work</a></div><dl>${S.skills.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></header>
-<section id="work"><h2>Selected work</h2><div class="grid big">${big.map(w=>tile(w,S.work.indexOf(w))).join('')}</div><div class="grid small">${small.map(w=>tile(w,S.work.indexOf(w))).join('')}</div>
-<svg class="ring" viewBox="0 0 320 640" fill="none" stroke="#d9ae55" aria-hidden="true"><circle cx="320" cy="320" r="312" stroke-dasharray="2 13" stroke-linecap="round"/><circle cx="320" cy="320" r="272" stroke-opacity=".6"/><circle cx="320" cy="320" r="214" stroke-dasharray="16 12"/><circle cx="320" cy="320" r="146" stroke-opacity=".5"/></svg></section>
+<section id="work"><i class="part"></i><div class="map"><h2>Selected work</h2><div class="grid big">${big.map(tile).join('')}</div><svg class="hub" viewBox="0 0 60 60" fill="none" stroke="#d9ae55" aria-hidden="true">${sealArt}</svg><div class="grid small">${small.map(tile).join('')}</div></div></section>
 ${big.map(sec).join('')}
-<section id="contact"><h2>Contact</h2><p class="mail">${S.email}</p><div class="row"><a class="btn fill" href="mailto:${S.email}">Send an email</a><a href="${S.linkedin}">LinkedIn</a><a href="${S.github}">GitHub</a>${links(S)}</div></section>`;
+<section id="contact"><i class="part"></i><h2>Contact</h2><p class="mail">${S.email}</p><div class="row"><a class="btn fill" href="mailto:${S.email}">Send an email</a><a href="${S.linkedin}">LinkedIn</a><a href="${S.github}">GitHub</a>${links(S)}</div></section>`;
 
-$('home').addEventListener('click',e=>{const b=e.target.closest('.tabs button');if(!b)return;const w=S.work.find(x=>x.id==b.dataset.w),p=w.pieces[b.dataset.k],v=b.closest('.proj');
-  v.querySelector('.m').innerHTML=show(p.main,p.name);v.querySelector('.bar b').textContent=p.name;v.querySelector('.go').href='#'+p.id;v.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x==b));watch(v)});
-
-// Hover a box: it plays everything inside, one after another
-let run=0;
-function play(t){const w=S.work[t.dataset.i],box=t.querySelector('.pic'),tk=t.querySelector('.ticks'),me=++run;t.run=me;if(still)return;
-  tk.innerHTML=w.hover.map(()=>'<u></u>').join('');let a=0,b=0;
-  const next=()=>{if(t.run!=me)return;const set=w.hover[a],f=set[b];tk.querySelectorAll('u').forEach((u,i)=>u.classList.toggle('on',i<=a));
-    const step=()=>{if(++b>=set.length){b=0;a=(a+1)%w.hover.length}next()};
-    const old=box.querySelector('.live');let el;
-    if(isV(f)){el=document.createElement('video');el.muted=true;el.playsInline=true;el.src=src(f);el.onended=step;el.onerror=()=>setTimeout(step,1500)}else{el=new Image();el.src=src(f);el.alt=''}
-    el.className='live';const put=()=>{if(t.run!=me)return;box.append(el);old?.remove();if(isV(f))el.play().catch(()=>{});else setTimeout(step,w.pieces.length>1||set.length>4?430:1300)};
-    if(isV(f))el.oncanplay=()=>{el.oncanplay=null;put()};else el.decode().then(put,()=>setTimeout(step,500))};next()}
-function stop(t){t.run=0;t.querySelector('.live')?.remove();t.querySelector('.ticks').innerHTML=''}
-document.querySelectorAll('.tile').forEach(t=>{t.addEventListener('mouseenter',()=>!touch&&play(t));t.addEventListener('mouseleave',()=>!touch&&stop(t));t.addEventListener('focus',()=>!touch&&t.matches(':focus-visible')&&play(t));t.addEventListener('blur',()=>!touch&&stop(t))});
-if(touch){const seen=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?e.target.run||play(e.target):e.target.run&&stop(e.target)),{threshold:.75});document.querySelectorAll('.tile').forEach(t=>seen.observe(t))}
+// Every box plays what is inside. Big ones by themselves, small ones when you point at them
+document.querySelectorAll('.tile').forEach(t=>{const w=S.work[t.dataset.i],b=t.querySelector('.pic'),u=t.querySelectorAll('u'),name=t.querySelector('.bar span'),own=w.size=='big'||touch;
+  const p=player(b,loop(w),{auto:own,on:i=>{u.forEach((x,j)=>x.classList.toggle('on',j==i));if(name&&many(w))name.textContent=w.pieces[i].name}});
+  if(!own&&!still){for(const e of['mouseenter','focus'])t.addEventListener(e,p.start);for(const e of['mouseleave','blur'])t.addEventListener(e,()=>{p.clear();u.forEach(x=>x.classList.remove('on'))})}});
+document.querySelectorAll('.proj').forEach(s=>{const w=S.work.find(x=>x.id==s.id),m=s.querySelector('.m'),bs=[...s.querySelectorAll('.tabs button')],mark=i=>bs.forEach((b,j)=>b.setAttribute('aria-pressed',i==j));let at=0,hand=0;
+  // A single long clip plays as it is. Groups show 3 seconds of each piece
+  const p=player(m,many(w)?loop(w):isV(w.pieces[0].main)?[w.pieces[0].main]:loop(w),{on:i=>{if(!hand){at=i;mark(i)}}});
+  bs.forEach((b,i)=>b.addEventListener('click',()=>{const q=w.pieces[i],d=i<at?-1:1;hand=1;p.stop();at=i;mark(i);s.querySelector('.tabs').classList.remove('auto');s.querySelector('.go').href='#'+q.id;s.querySelector('.go').textContent='View '+q.name;
+    m.querySelectorAll('.live').forEach(x=>x.remove());const box=document.createElement('div');box.className='live';m.append(box);onscreen.unobserve(m);if(!still)box.animate([{transform:`translateY(${d*100}%)`},{transform:'none'}],{duration:450,easing:'cubic-bezier(.65,0,.2,1)'});box.innerHTML=show(q.main,q.name);watch(box)}))});
 
 // Clips only play while they are on screen
 const eye=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?e.target.play().catch(()=>{}):e.target.pause()),{threshold:.2});
@@ -45,15 +53,22 @@ watch($('home'));
 // ---------- the gold line ----------
 const S1=(x1,y1,x2,y2)=>{const m=(y1+y2)/2;return`M${x1} ${y1}C${x1} ${m} ${x2} ${m} ${x2} ${y2}`};
 function wires(){
-  if($('home').hidden)return;const o=$('home').getBoundingClientRect(),B=e=>{const r=e.getBoundingClientRect();return{l:r.left-o.left,r:r.right-o.left,x:r.left-o.left+r.width/2,t:r.top-o.top,b:r.bottom-o.top,y:r.top-o.top+r.height/2}},P=[],dot=[];
-  const bt=[...document.querySelectorAll('.grid.big .tile')].map(B),sm=[...document.querySelectorAll('.grid.small .tile')].map(B),rows=[];for(const t of[...bt,...sm]){const r=rows.at(-1);r&&Math.abs(r[0].t-t.t)<4?r.push(t):rows.push([t])}
-  const mid=r=>{const b=document.querySelector('.tile .bar').offsetHeight;return r.t+b+(r.b-r.t-b)/2};
-  rows.forEach((r,i)=>{r.forEach((t,j)=>r[j+1]&&P.push(`M${t.r} ${mid(t)}H${r[j+1].l}`));const n=rows[i+1];if(!n)return;
-    if(innerWidth>1240&&r.length>1){const a=r.at(-1),b=n.at(-1),x=a.r+58;P.push(`M${a.r} ${mid(a)}C${x+20} ${mid(a)} ${x} ${(mid(a)+mid(b))/2-60} ${x} ${(mid(a)+mid(b))/2}S${x+20} ${mid(b)} ${b.r} ${mid(b)}`);dot.push([x,(mid(a)+mid(b))/2,1])}else P.push(S1(r[0].x,r[0].b,n[0].x,n[0].t))});
-  const v=[...document.querySelectorAll('.proj')],end=B(document.querySelector('#contact h2')),L=rows.at(-1),nar=innerWidth<=900;let px=nar?L.at(-1).x:L[Math.floor(L.length/2)].x,py=L.at(-1).b;
-  v.forEach(s=>{const b=B(s.querySelector('.view'));P.push(S1(px,py,b.x,b.t));dot.push([b.x,b.t]);if(nar){const g=B(s.querySelector('.go'));px=b.x;py=B(s).b}else{px=b.x;py=b.b;dot.push([px,py])}});
-  P.push(S1(px,py,end.x,end.t-22));dot.push([end.x,end.t-22]);
-  const w=$('wires');w.setAttribute('viewBox',`0 0 ${o.width} ${o.height}`);w.style.height=o.height+'px';w.innerHTML=P.map(d=>`<path d="${d}"/>`).join('')+dot.map(d=>`<circle cx="${d[0]}" cy="${d[1]}" r="${d[2]?6:5}"${d[2]?' class="f"':''}/>`).join('')}
+  if($('home').hidden)return;const o=$('home').getBoundingClientRect(),B=e=>{const r=e.getBoundingClientRect();return{l:r.left-o.left,r:r.right-o.left,x:r.left-o.left+r.width/2,t:r.top-o.top,b:r.bottom-o.top,y:r.top-o.top+r.height/2}},P=[],thin=[],dot=[],run=[];
+  const bt=[...document.querySelectorAll('.grid.big .tile')].map(B),sm=[...document.querySelectorAll('.grid.small .tile')].map(B),nar=innerWidth<=900;let px,py;
+  if(nar||bt.length!=4){const rows=[];for(const t of[...bt,...sm]){const r=rows.at(-1);r&&Math.abs(r[0].t-t.t)<4?r.push(t):rows.push([t])}
+    rows.forEach((r,i)=>{r.forEach((t,j)=>r[j+1]&&P.push(`M${t.r} ${t.y}H${r[j+1].l}`));const n=rows[i+1];if(n)P.push(S1(r[0].x,r[0].b,n[0].x,n[0].t))});const L=rows.at(-1);px=L.at(-1).x;py=L.at(-1).b}
+  else{const c=B(document.querySelector('.hub')),x=c.x,y=c.y;
+    // four branches from the seal, each with two thin strands beside it
+    bt.forEach((t,i)=>{const e=i%2?t.l:t.r,s=i%2?1:-1,v=i<2?-1:1,q=k=>{const h=t.y+k;return`M${x+s*3} ${y}C${x+s*3} ${y+(h-y)*.62} ${x+s*4} ${h} ${e} ${h}`};P.push(q(0));run.push(q(0));for(const k of[-26,26]){thin.push(q(k));dot.push([e,t.y+k,3])}});
+    // three strands to the small boxes
+    const m=(bt[1].r+sm[0].l)/2;sm.forEach((t,i)=>{const h=y+(i-(sm.length-1)/2)*8,d=`M${x} ${y}C${x+30} ${y} ${x+30} ${h} ${x+60} ${h}H${bt[1].r+4}C${m+8} ${h} ${m-8} ${t.y} ${t.l} ${t.y}`;P.push(d);run.push(d)});
+    thin.push(`M0 ${y}H${x}`);dot.push([bt[0].l-24,y]);px=x;py=y}
+  const parts=[...document.querySelectorAll('.part')].slice(1).map(B),v=[...document.querySelectorAll('.proj .view')].map(B),end=B(document.querySelector('#contact h2'));
+  parts.forEach((d,i)=>{const n=v[i]||{x:end.x,t:end.t-22},a=i||nar?S1(px,py,d.x,d.t):`M${px} ${py}V${bt[3].b}`+S1(px,bt[3].b,d.x,d.t).replace('M','L'),b=S1(d.x,d.t,n.x,n.t);P.push(a,b);run.push(a+b.replace(/^M[^C]*/,''));dot.push([d.x,d.t,9],[n.x,n.t]);if(v[i]){px=nar?n.x:n.x;py=n.b;if(nar){const s=B(v[i]&&document.querySelectorAll('.proj')[i]);py=s.b-10}else dot.push([px,py])}});
+  for(const id of['wires','nodes']){const w=$(id);w.setAttribute('viewBox',`0 0 ${o.width} ${o.height}`);w.style.height=o.height+'px'}
+  $('wires').innerHTML=thin.map(d=>`<path class="thin" d="${d}"/>`).join('')+P.map(d=>`<path d="${d}"/>`).join('');
+  $('nodes').innerHTML=dot.map(([a,b,r=7])=>`<path d="M${a} ${b-r}L${a+r} ${b}L${a} ${b+r}L${a-r} ${b}Z"${r!=7?' class="f"':''}/>${r==9?`<path d="M${a} ${b-16}L${a+16} ${b}L${a} ${b+16}L${a-16} ${b}Z" class="o"/>`:''}`).join('');
+  if(!still)$('sparks').innerHTML=run.map((d,i)=>`<i style="offset-path:path('${d}');animation-delay:${-(i*1.7%4)}s"></i>`).join('')}
 
 // ---------- project pages ----------
 const all=S.work.flatMap(w=>w.pieces.map(p=>({...p,w})));
@@ -62,11 +77,22 @@ const box=([k,t,a,b])=>k=='text'?`<div class="box text">${bar(t)}<div class="in"
   :k=='play'?`<div class="box play">${bar(t)}<div class="in"><canvas width="1600" height="720" role="img" aria-label="The mask, dissolving as you move the slider"></canvas><label>Dissolve<input type="range" min="0" max="100" value="45"></label></div></div>`
   :`<div class="box photos">${bar(t)}<div class="in" tabindex="0" role="group" aria-label="${t}. Use the left and right arrow keys">${a.map((f,i)=>`<div class="ph" data-f="${f}">${show(f,`${t} ${i+1}`)}</div>`).join('')}</div><div class="arrows"><button data-d="-1" aria-label="Previous">&#8249;</button><button data-d="1" aria-label="Next">&#8250;</button></div></div>`;
 const bar=t=>`<i class="port up"></i><div class="bar">${t}</div>`;
-function build(p){const n=all[(all.findIndex(x=>x.id==p.id)+1)%all.length],sib=p.w.pieces;
-  $('page').innerHTML=`<div class="hero">${show(p.main,p.name,0)}</div><div class="title"><div><h1>${p.name}</h1><p>${p.line}</p></div>${sib.length>1?`<div class="sib">${sib.map(q=>`<a href="#${q.id}"${q.id==p.id?' aria-current="page"':''}>${q.name}</a>`).join('')}</div>`:''}</div>
-<div class="tree"><svg class="lines" aria-hidden="true"></svg><svg class="seal" viewBox="0 0 60 60" fill="none" stroke="#d9ae55" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="#060505"/><circle cx="30" cy="30" r="22" stroke-dasharray="1.5 5"/><path d="M30 11L46.500 39.500H13.500ZM30 49L13.500 20.500H46.500Z"/><circle cx="30" cy="30" r="6" fill="#d9ae55"/></svg><div class="boxes n${p.boxes.length}">${p.boxes.map(box).join('')}</div></div>
-${p.did?`<p class="did">${p.did}</p>`:''}<div class="foot"><a class="btn" href="#${p.w.size=='big'?p.w.id:'work'}">Back</a><a class="btn fill" href="#${n.id}">Next: ${n.name}</a></div>`;
-  watch($('page'));document.querySelectorAll('.photos').forEach(spin);const c=document.querySelector('.play');if(c)dissolve(c);tree()}
+const seal=`<svg class="seal" viewBox="0 0 60 60" fill="none" stroke="#d9ae55" aria-hidden="true">${sealArt}</svg>`;
+const inside=p=>`<div class="tree"><svg class="lines" aria-hidden="true"></svg>${seal}<div class="boxes n${p.boxes.length}">${p.boxes.map(box).join('')}</div></div>${p.did?`<p class="did">${p.did}</p>`:''}`;
+const wake=el=>{watch(el);el.querySelectorAll('.photos').forEach(spin);const c=el.querySelector('.play');if(c)dissolve(c);tree()};
+let cur=null,at=-1;
+function build(w){cur=w;at=-1;const n=S.work[(S.work.indexOf(w)+1)%S.work.length],one=!many(w)&&w.pieces[0];
+  $('page').innerHTML=`<div class="head"><h1>${w.name}</h1><p>${one?one.line:w.text}</p></div><div class="frame hero">${port}<div class="m">${show(one&&isV(one.main)?one.main:cover(w),w.name,0)}</div>${one?'':'<b class="now"></b>'}</div>
+${one?inside(one):`<i class="stem"></i><div class="pick" role="group" aria-label="Choose one">${w.pieces.map((p,k)=>`<button data-k="${k}"><img src="${src(jpg(p.clip))}" alt="">${p.name}</button>`).join('')}</div><div id="stage"></div>`}
+<div class="foot"><a class="btn" href="#${w.size=='big'?w.id:'work'}">Back</a><a class="btn fill" href="#${page(n)}">Next: ${n.name}</a></div>`;
+  if(one){if(!isV(one.main)&&loop(w).length>1)player($('page').querySelector('.hero .m'),loop(w));wake($('page'))}
+  else{const now=$('page').querySelector('.now');now.textContent=w.pieces[0].name;player($('page').querySelector('.hero .m'),loop(w),{on:i=>now.textContent=w.pieces[i].name});
+    $('page').querySelectorAll('.pick button').forEach((b,k)=>b.addEventListener('click',()=>{history.replaceState(null,'','#'+w.pieces[k].id);pick(k);toStage()}))}}
+// Show one piece under the buttons
+function pick(k){if(k==at)return;const p=cur.pieces[k],s=$('stage'),d=k<at?-1:1,first=at<0;at=k;$('page').querySelectorAll('.pick button').forEach((b,i)=>b.setAttribute('aria-pressed',i==k));
+  s.innerHTML=`<div class="head"><h2>${p.name}</h2><p>${p.line}</p></div><div class="frame">${port}<div class="m">${show(p.main,p.name,0)}</div></div>${inside(p)}`;
+  if(!first&&!still)s.animate([{transform:`translateY(${d*90}px)`,opacity:0},{transform:'none',opacity:1}],{duration:480,easing:'cubic-bezier(.2,.7,.2,1)'});wake(s)}
+const toStage=(b='smooth')=>{const y=$('stage').offsetTop-$('page').querySelector('.pick').offsetHeight-$('nav').offsetHeight;scrollTo({top:y,behavior:still?'instant':b})};
 function tree(){const t=document.querySelector('.tree');if(!t)return;const o=t.getBoundingClientRect(),rows=[];t.querySelectorAll('.box').forEach(b=>{const r=b.getBoundingClientRect(),q={x:r.left-o.left+r.width/2,t:r.top-o.top,b:r.bottom-o.top},l=rows.at(-1);l&&Math.abs(l[0].t-q.t)<4?l.push(q):rows.push([q])});
   let x=o.width/2,y=100,d=`<path d="M${x} 0V44"/>`;rows.forEach(r=>{r.forEach(q=>d+=`<path d="${S1(x,y,q.x,q.t-1)}"/>`);const w=r.at(-1);x=w.x;y=w.b});const s=t.querySelector('.lines');s.setAttribute('viewBox',`0 0 ${o.width} ${o.height}`);s.style.height=o.height+'px';s.innerHTML=d}
 // Photos on a ring. They turn by themselves, stop when you touch them, and open on click
@@ -101,10 +127,11 @@ c=mix(e,c,on)+vec3(1.,.06,.04)*g/12.*.55;gl_FragColor=vec4(c,1.);}`));
   r.addEventListener('input',draw)}
 
 // ---------- which page to show ----------
-const title=document.title;let back=0;
-function route(){const h=decodeURIComponent(location.hash.slice(1)),p=all.find(x=>x.id==h),was=!$('page').hidden;
-  if(p&&!was)back=scrollY;$('home').hidden=!!p;$('page').hidden=!p;document.body.classList.toggle('inner',!!p);document.title=p?`${p.name} | Sheik Mohammed Kaif`:title;
-  if(p){build(p);scrollTo({top:0,behavior:'instant'})}else{$('page').innerHTML='';wires();const e=$(h||'top');if(e&&(was||h))e.scrollIntoView({behavior:was?'instant':'auto'})}
+const title=document.title;
+function route(){const h=decodeURIComponent(location.hash.slice(1)),w=S.work.find(x=>page(x)==h||x.pieces.some(p=>p.id==h)),was=!$('page').hidden;
+  $('home').hidden=!!w;$('page').hidden=!w;document.body.classList.toggle('inner',!!w);const k=w?w.pieces.findIndex(p=>p.id==h):-1;document.title=w?`${k>=0?w.pieces[k].name:w.name} | Sheik Mohammed Kaif`:title;
+  if(w){if(cur!=w||!was)build(w);if(many(w))pick(Math.max(k,0));many(w)&&k>=0?toStage('instant'):scrollTo({top:0,behavior:'instant'})}
+  else{cur=null;$('page').innerHTML='';wires();const e=$(h||'top');if(e&&(was||h))e.scrollIntoView({behavior:was?'instant':'auto'})}
   dustStill()}
 addEventListener('hashchange',route);
 const ro=new ResizeObserver(()=>{wires();tree()});ro.observe(document.body);document.fonts?.ready.then(wires);

@@ -1,7 +1,7 @@
 // Gold dust. On the first screen it gathers into a game object, and scatters when you scroll away.
 {
 const cv=document.getElementById('dust'),g=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const COUNT=760,KEEP=14; // fewer = calmer. 1 in KEEP stays behind when an object forms
+const COUNT=1250,KEEP=4; // fewer = calmer. 1 in KEEP stays behind when an object forms
 const R=Math.random,ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
 const D=Array.from({length:COUNT},(_,i)=>({x:R(),y:R(),z:.3+R()*.7,s:R()**8*1.7+.5,p:R()*6.28,f:.4+R(),b:.3+R()*.7,d:R(),q:R()*6.28,keep:i%KEEP==0}));
 // scale, lean, tilt
@@ -24,7 +24,7 @@ function frame(t){
   const home=!document.getElementById('home').hidden,o=ORDER[cur];let P;
   if(M&&G>.01&&home){P=project(o,t);const A=ease((G-.8)/.2);if(A>0)mesh(o,P,A)}
   g.globalCompositeOperation='lighter';
-  const n=home?COUNT*lite:COUNT*.3,L=home?(scrollY<H*.6?.85:.5):.35,w=Math.min(1,W/1100);
+  const n=home?COUNT*lite:COUNT*.45,L=home?(scrollY<H*.6?1:.85):.6,w=Math.min(1,W/1100);
   for(let i=0;i<n;i++){const d=D[i];if(w<1&&!P&&i%3>w*3)continue;let x=(d.x*(W+40)+t*6*d.z)%(W+40)-20,y=((d.y*H+Math.sin(t*.35+d.p)*10-t*3*d.z-scrollY*.06*d.z)%H+H)%H,e=0;const tw=.5+.5*Math.sin(t*d.f+d.p);
     if(P&&!d.keep){e=ease(G*1.55-d.d*.55);const s=M[o].s[i*3%2600],f=M[o].f[s[0]],a=P[f[0]],b=P[f[1]],c=P[f[2]],X=a[0]+(b[0]-a[0])*s[1]+(c[0]-a[0])*s[2],Y=a[1]+(b[1]-a[1])*s[1]+(c[1]-a[1])*s[2],r=Math.sin(e*3.1416)*(50+110*d.b);x+=(X-x)*e+Math.cos(d.q+e*4)*r;y+=(Y-y)*e+Math.sin(d.q+e*4)*r}
     let a=d.b*(.25+.75*tw)*L*(i%3?.55:1);if(e>0)a=a*(1-e)+e*.8*d.b*(1-.75*ease((G-.88)/.12));if(a<.02)continue;const r=d.s;

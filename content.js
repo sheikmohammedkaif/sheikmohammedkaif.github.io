@@ -4,9 +4,10 @@
 // Each project is one group with one or more pieces:
 //   size:   'big' or 'small' box in "Selected work"
 //   look:   'gold' makes the box stand out (use it for the Unity tools)
-//   hover:  what plays on the box, one list per piece. Pictures or short clips
+//   loop:   what plays on the box, one after another. Leave it out and it plays every piece's clip
 //   pieces: each piece has its own full page
-//     main:  big clip or picture at the top. A clip needs a .jpg with the same name
+//     clip:  a 3 second clip. Every clip in the group plays in turn on the home page and at the top of the group page
+//     main:  the full clip or picture of this piece. A clip needs a .jpg with the same name
 //     boxes: ['text', title, [paragraphs], [tools]]
 //            ['photos', title, [files]]   photos that revolve
 //            ['photo', title, file]       one picture
@@ -26,15 +27,14 @@ window.SITE = {
   work: [
     { id: 'vfx', name: 'Particle VFX', size: 'big', tools: ['Unity', 'Particle System', 'Shader Graph'],
       text: 'Stylised spell effects, timed from the first spark to the last piece of debris.',
-      hover: [['ember-1.jpg', 'ember-2.jpg', 'ember-3.jpg', 'ember-4.jpg'], ['frost-1.jpg', 'frost-4.jpg', 'frost-5.jpg', 'frost-6.jpg', 'frost-7.jpg']],
       pieces: [
-        { id: 'ember-burst', name: 'Ember Burst', main: 'ember.jpg', line: 'A stylised explosion that burns away like paper.',
+        { id: 'ember-burst', name: 'Ember Burst', clip: 'c-ember.mp4', main: 'c-ember.mp4', line: 'A stylised explosion that burns away like paper.',
           boxes: [
             ['text', 'Overview', ['Three flat bands of colour, hard shapes and very fast timing.', 'The fire does not fade out. It gets eaten away from the thin parts first.'], ['Unity 6.3, URP', 'Particle System']],
             ['photos', 'Frame by frame', ['ember-3.jpg', 'ember-4.jpg', 'ember-5.jpg', 'ember-6.jpg', 'ember-1.jpg', 'ember-2.jpg']],
             ['photos', 'Shader Graph', ['ember-g1.jpg', 'ember-g2.jpg', 'ember-g3.jpg']],
             ['photo', 'Prefab', 'ember-prefab.jpg']] },
-        { id: 'frost-burst', name: 'Frost Burst', main: 'frost.jpg', line: 'Cold gathers, giant crystals burst out, then shatter.',
+        { id: 'frost-burst', name: 'Frost Burst', clip: 'c-frost.mp4', main: 'c-frost.mp4', line: 'Cold gathers, giant crystals burst out, then shatter.',
           boxes: [
             ['text', 'Overview', ['The build-up shakes, then everything stops for 0.13 seconds. That small silence makes the ice hit harder.', 'The crystals do not fade. They break.'], ['Unity 6.3, URP', 'Particle System']],
             ['photos', 'Frame by frame', ['frost-5.jpg', 'frost-6.jpg', 'frost-7.jpg', 'frost-8.jpg', 'frost-1.jpg', 'frost-4.jpg']],
@@ -44,25 +44,24 @@ window.SITE = {
 
     { id: 'shaders', name: 'Shaders', size: 'big', tools: ['Unity', 'Shader Graph', 'URP'],
       text: 'Dissolve, liquid, jello and hologram, all made in Shader Graph.',
-      hover: [['t-dissolve.mp4'], ['t-liquid.mp4'], ['t-jello.mp4'], ['t-hologram.mp4']],
       pieces: [
-        { id: 'dissolve', name: 'Dissolve', main: 'dissolve.mp4', line: 'An object that burns away along a noise pattern, then comes back.',
+        { id: 'dissolve', name: 'Dissolve', clip: 'c-dissolve.mp4', main: 'dissolve.mp4', line: 'An object that burns away along a noise pattern, then comes back.',
           boxes: [
             ['text', 'Overview', ['The burning edge comes from the same noise as the cut, so it always follows the hole.', 'Colour, edge width and noise size can be changed on each object.'], ['Unity 6, URP', 'Shader Graph']],
             ['play', 'Try it'],
             ['photos', 'Shader Graph', ['dissolve-graph.jpg', 'dissolve-g1.jpg', 'dissolve-g2.jpg', 'dissolve-g3.jpg']],
             ['photos', 'More', ['dissolve-colours.mp4', 'dissolve-sword.jpg', 'dissolve-dagger.jpg']]] },
-        { id: 'liquid', name: 'Liquid', main: 'liquid.mp4', line: 'Liquid that sloshes in a bottle, with no simulation.',
+        { id: 'liquid', name: 'Liquid', clip: 'c-liquid.mp4', main: 'liquid.mp4', line: 'Liquid that sloshes in a bottle, with no simulation.',
           boxes: [
             ['text', 'Overview', ['The shader cuts the mesh at a fill height and tilts that cut when the bottle moves.', 'The inside gets one flat colour, so it reads as a solid surface.'], ['Unity 6, URP', 'Shader Graph']],
             ['photos', 'Shader Graph', ['liquid-graph.jpg', 'liquid-g1.jpg', 'liquid-g2.jpg', 'liquid-g3.jpg', 'liquid-g4.jpg']],
             ['photos', 'Same shader, other bottles', ['liquid-three.mp4', 'liquid-milk.mp4', 'liquid-both.jpg']]] },
-        { id: 'jello', name: 'Jello', main: 'jello.mp4', line: 'A jelly wobble with no physics and no bones.',
+        { id: 'jello', name: 'Jello', clip: 'c-jello.mp4', main: 'jello.mp4', line: 'A jelly wobble with no physics and no bones.',
           boxes: [
             ['text', 'Overview', ['A wave travels up the mesh and pushes every point in and out.', 'It starts strong on a hit, then dies down.'], ['Unity 6, URP', 'Shader Graph']],
             ['photos', 'Shader Graph', ['jello-graph.jpg', 'jello-g1.jpg', 'jello-g2.jpg', 'jello-g3.jpg']],
             ['photos', 'Other models', ['jello-bear.mp4', 'jello-three.jpg']]] },
-        { id: 'hologram', name: 'Hologram', main: 'hologram.mp4', line: 'A sci-fi hologram that works on any model.',
+        { id: 'hologram', name: 'Hologram', clip: 'c-hologram.mp4', main: 'hologram.mp4', line: 'A sci-fi hologram that works on any model.',
           boxes: [
             ['text', 'Overview', ['Scan lines scroll up the body, a glowing rim keeps the shape readable, and the light flickers at random.', 'The lines are placed by screen position, so one shader fits every mesh.'], ['Unity 6, URP', 'Shader Graph']],
             ['photos', 'Shader Graph', ['hologram-graph.jpg', 'hologram-g1.jpg', 'hologram-g2.jpg', 'hologram-g3.jpg']],
@@ -71,7 +70,7 @@ window.SITE = {
 
     { id: 'wild', name: 'The Wild', size: 'big', tools: ['Unity', '2D animation', 'Parallax'],
       text: 'A 2D adventure set in the mountains. I designed the world and built the level, with parallax layers for depth.',
-      hover: [['wild.jpg', 'wild-combat.jpg', 'wild-camp.jpg', 'wild-jump.jpg']],
+      loop: ['wild.jpg', 'wild-combat.jpg', 'wild-camp.jpg', 'wild-jump.jpg'],
       pieces: [
         { id: 'the-wild', name: 'The Wild', main: 'wild.jpg', line: 'A 2D adventure set in the mountains.',
           boxes: [
@@ -81,7 +80,7 @@ window.SITE = {
 
     { id: 'island', name: 'Cinematic Island', size: 'big', tools: ['Unreal Engine', 'Level design', 'Lighting'],
       text: 'A quiet island at sunset. A rock arch, a docked ship and a lighthouse pull you through the space.',
-      hover: [['t-island-1.mp4'], ['t-island-2.mp4'], ['t-island-3.mp4'], ['t-island-4.mp4'], ['t-island-5.mp4']],
+      loop: ['t-island-1.mp4', 't-island-2.mp4', 't-island-3.mp4', 't-island-4.mp4', 't-island-5.mp4'],
       pieces: [
         { id: 'cinematic-island', name: 'Cinematic Island', main: 'island.mp4', line: 'A quiet island at sunset, filmed in Unreal Engine.',
           boxes: [
@@ -91,11 +90,11 @@ window.SITE = {
 
     // UNITY TOOLS: remove the two slashes on the lines below when the first tool is ready
     // { id: 'tools', name: 'Unity tools', size: 'big', look: 'gold', tools: ['Unity', 'C#'],
-    //   text: 'Editor tools that save time.', hover: [['tool-1.mp4']],
+    //   text: 'Editor tools that save time.', loop: ['tool-1.mp4'],
     //   pieces: [{ id: 'tool-1', name: 'Tool name', main: 'tool-1.mp4', line: 'What it saves you from.', boxes: [['text', 'Overview', ['...'], ['Unity']]] }] },
 
     { id: 'flappy', name: 'Flappy Bischoff', size: 'small', tools: ['Unity', '2D'],
-      text: 'My first Unity game.', hover: [['t-flappy-night.mp4'], ['t-flappy-arabian.mp4'], ['t-flappy-christmas.mp4']], cover: 'flappy.jpg',
+      text: 'My first Unity game.', loop: ['t-flappy-night.mp4', 't-flappy-arabian.mp4', 't-flappy-christmas.mp4'], cover: 'flappy.jpg',
       pieces: [
         { id: 'flappy-bischoff', name: 'Flappy Bischoff', main: 'flappy.mp4', line: 'My first Unity game. A ginger cat flies through three worlds.',
           boxes: [
@@ -103,13 +102,13 @@ window.SITE = {
             ['photos', 'Levels', ['flappy-night.jpg', 'flappy-arabian.jpg', 'flappy-christmas.jpg']]] }
       ] },
     { id: 'construct', name: 'Construct games', size: 'small', tools: ['Construct 3'],
-      text: 'Small 2D games.', hover: [['t-chain-1.mp4'], ['t-chain-2.mp4']], cover: 'chain-title.jpg',
+      text: 'Small 2D games.', loop: ['t-chain-1.mp4', 't-chain-2.mp4'], cover: 'chain-title.jpg',
       pieces: [
         { id: 'chain-break', name: 'Chain Break', main: 'chain.mp4', line: 'A pixel-art dungeon escape.',
           boxes: [['text', 'Overview', ['Sword fights, levers and traps. You start at the bottom of the dungeon and climb out.'], ['Construct 3']], ['photo', 'Title art', 'chain-title.jpg']] }
       ] },
     { id: 'models', name: '3D models', size: 'small', tools: ['Maya'],
-      text: 'Props made in Maya.', hover: [['model-tank.jpg', 'model-ship.jpg']],
+      text: 'Props made in Maya.', loop: ['model-tank.jpg', 'model-ship.jpg'],
       pieces: [
         { id: '3d-models', name: '3D models', main: 'model-tank.jpg', line: 'Props made in Maya.',
           boxes: [['photos', 'Models', ['model-tank.jpg', 'model-ship.jpg']]] }
