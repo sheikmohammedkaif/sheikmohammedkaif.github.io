@@ -41,7 +41,7 @@ ${big.map(sec).join('')}
 <section id="contact">${part()}<div class="say"><div><h2>Contact</h2><p class="goal">${S.goal}</p></div><div><p class="mail">${S.email}</p><div class="row"><a class="btn fill" href="mailto:${S.email}">Send an email</a><button class="btn" id="copy">Copy email</button>${S.reel?`<a class="btn" href="${S.reel}" target="_blank" rel="noopener">Watch reel</a>`:''}${S.resume?`<a class="btn" href="${S.resume}" target="_blank" rel="noopener">Resume</a>`:''}</div><div class="row"><a href="${S.linkedin}">LinkedIn</a><a href="${S.github}">GitHub</a></div></div></div></section>`;
 
 // Boxes on the map are still pictures until you point at them
-document.querySelectorAll('.tile').forEach((t,n)=>{const w=S.work[t.dataset.i],b=t.querySelector('.pic'),u=t.querySelectorAll('u'),name=t.querySelector('.bar span'),own=!t.closest('.map')||touch,rest=name?.textContent;
+document.querySelectorAll('.tile').forEach((t,n)=>{const w=S.work[t.dataset.i],b=t.querySelector('.pic'),u=t.querySelectorAll('u'),name=t.querySelector('.bar span'),own=!t.closest('.map'),rest=name?.textContent;
   const p=player(b,loop(w),{auto:own,skip:n%4*.8,on:i=>{u.forEach((x,j)=>x.classList.toggle('on',j==i));if(name&&many(w))name.textContent=w.pieces[i].name}});
   if(!own&&!still){for(const e of['mouseenter','focus'])t.addEventListener(e,p.start);for(const e of['mouseleave','blur'])t.addEventListener(e,()=>{p.clear();u.forEach(x=>x.classList.remove('on'));if(name)name.textContent=rest})}});
 $('copy').addEventListener('click',async e=>{const b=e.target;try{await navigator.clipboard.writeText(S.email);b.textContent='Copied'}catch{b.textContent='Press Ctrl+C';const g=getSelection();g.selectAllChildren(document.querySelector('.mail'))}setTimeout(()=>b.textContent='Copy email',2000)});
@@ -58,15 +58,15 @@ const boxes=o=>{const q=o.getBoundingClientRect(),f=e=>{let x=e.offsetWidth?e:nu
   // offset sizes ignore the hover zoom, so the lines never jump
   let l=0,t=0,n=e;while(n&&n!=o){l+=n.offsetLeft;t+=n.offsetTop;n=n.offsetParent}return{l,r:l+e.offsetWidth,x:l+e.offsetWidth/2,t,b:t+e.offsetHeight,y:t+e.offsetHeight/2}};return s=>typeof s=='string'?[...o.querySelectorAll(s)].map(f):f(s)};
 // dot: [x, y, size, kind]. Kinds: 0 open, 1 filled, 2 big divider, 3 violet
-function paint(o,{P=[],thin=[],dot=[],run=[]}){const[w,n,k]=['.wires','.nodes','.sparks'].map(c=>o.querySelector(c)),W=o.clientWidth,H=o.offsetHeight;for(const e of[w,n]){e.setAttribute('viewBox',`0 0 ${W} ${H}`);e.style.height=H+'px'}
+function paint(o,{P=[],thin=[],dot=[],run=[],fade=[]}){const[w,n,k]=['.wires','.nodes','.sparks'].map(c=>o.querySelector(c)),W=o.clientWidth,H=o.offsetHeight;for(const e of[w,n]){e.setAttribute('viewBox',`0 0 ${W} ${H}`);e.style.height=H+'px'}
   const dia=(a,b,r,c='')=>`<path d="M${a} ${b-r}L${a+r} ${b}L${a} ${b+r}L${a-r} ${b}Z" class="${c}"/>`,mark=([a,b,r=7,t=0])=>t==2?'':dia(a,b,r,['','f','f','v'][t]);
-  w.innerHTML=thin.map(d=>`<path class="thin" d="${d}"/>`).join('')+P.map(d=>`<path d="${d}"/>`).join('')+dot.filter(d=>d[4]).map(mark).join('');n.innerHTML=dot.filter(d=>!d[4]).map(mark).join('');
+  w.innerHTML=`<defs>${fade.map((f,i)=>`<linearGradient id="${o.id}f${i}" gradientUnits="userSpaceOnUse" x1="${f[1]}" y1="${f[2]}" x2="${f[3]}" y2="${f[4]}"><stop stop-color="#d9ae55" stop-opacity="0"/><stop offset="1" stop-color="#d9ae55"/></linearGradient>`).join('')}</defs>`+fade.map((f,i)=>`<path d="${f[0]}" style="stroke:url(#${o.id}f${i})"/>`).join('')+thin.map(d=>`<path class="thin" d="${d}"/>`).join('')+P.map(d=>`<path d="${d}"/>`).join('')+dot.filter(d=>d[4]).map(mark).join('');n.innerHTML=dot.filter(d=>!d[4]).map(mark).join('');
   if(!still)k.innerHTML=run.map((d,i)=>`<i${i%3==1?' class="v"':''} style="offset-path:path('${d}');animation-delay:${-(i*1.7%5)}s"></i>`).join('')}
 function wires(){
-  if($('home').hidden)return;const o=$('home'),B=boxes(o),P=[],thin=[],dot=[],run=[],nar=innerWidth<=900;let px,py;
+  if($('home').hidden)return;const o=$('home'),B=boxes(o),P=[],thin=[],dot=[],run=[],fade=[],nar=innerWidth<=900;let px,py;
   const parts=B('.part'),bt=B('.grid.big .tile'),sm=B('.grid.small .tile'),first=parts[0];
-  if(nar||bt.length!=4){const rows=[];for(const t of[...bt,...sm]){const r=rows.at(-1);r&&Math.abs(r[0].t-t.t)<4?r.push(t):rows.push([t])}
-    rows.forEach((r,i)=>{r.forEach((t,j)=>r[j+1]&&P.push(`M${t.r} ${t.y}H${r[j+1].l}`));const n=rows[i+1];if(n)P.push(S1(r[0].x,r[0].b,n[0].x,n[0].t))});const L=rows.at(-1);px=L.at(-1).x;py=L.at(-1).b}
+  if(nar||bt.length!=4){const all=[...bt,...sm],x=first.x,z=all.at(-1),d=`M${x} ${all[0].t-10}V${z.t}`;fade.push([d,0,all[0].t-10,0,all[0].t+40]);run.push(d);
+    all.forEach(t=>{if(t.l<x&&t.r>x)return;const e=t.x<x?t.r:t.l;P.push(`M${x} ${t.y}H${e}`);dot.push([x,t.y,4,1])});px=z.x;py=z.b}
   else{const c=B(o.querySelector('.hub')),x=c.x,y=c.y,G=9;
     const drop=S1(first.x,first.t,x,bt[0].t-10)+`V${y}`;P.push(drop);run.push(drop);
     // one clean line to each box, all with the same weight
@@ -75,14 +75,14 @@ function wires(){
     const m=(bt[1].r+sm[0].l)/2;sm.forEach((t,i)=>{const v=y+(i-(sm.length-1)/2)*8,d=`M${x} ${y}C${x+30} ${y} ${x+30} ${v} ${x+60} ${v}H${bt[1].r+4}C${m+8} ${v} ${m-8} ${t.y} ${t.l} ${t.y}`;P.push(d);run.push(d);dot.push([t.l-G,t.y,5,0,1])});
     // left side: the same three
     const l=bt[0].l,f=Math.min(58,l-14);[[-1,bt[0]],[1,bt[2]]].forEach(([s,t])=>{const v=y+s*8,d=`M${x} ${y}C${x-30} ${y} ${x-30} ${v} ${x-60} ${v}H${l+4}C${l-f*1.25} ${v} ${l-f*1.25} ${t.y} ${l} ${t.y}`;P.push(d);run.push(d);dot.push([l-G,t.y,5,0,1])});
-    const mid=`M${x} ${y}H0`;P.push(mid);run.push(mid);px=x;py=y}
+    const mid=`M${x} ${y}H0`;fade.push([mid,0,y,l,y]);run.push(mid);px=x;py=y}
   const fr=[...document.querySelectorAll('.proj')],v=fr.map(s=>B(s.querySelector('.view')));
   fr.forEach((s,i)=>{const d=parts[i+1],n=v[i],a=i||nar||bt.length!=4?S1(px,py,d.x,d.t):`M${px} ${py}V${bt[3].b}`+S1(px,bt[3].b,d.x,d.t).replace('M','L'),b=S1(d.x,d.t,n.x,n.t);P.push(a,b);run.push(join(a,b));dot.push([d.x,d.t,9,2],[n.x,n.t]);px=n.x;py=n.b;if(nar)py=B(s).b-10;else dot.push([px,py])});
   // the last three: the symbol on the partition splits into one line each, and they meet again at the end
   const d=parts.at(-2),e=parts.at(-1),tr=B('.trio .tile'),mi=B('.mini'),a=S1(px,py,d.x,d.t);P.push(a);run.push(a);
   tr.forEach((t,i)=>{const q=nar&&i?S1(mi[i-1].x,mi[i-1].b,t.x,t.t):S1(d.x,d.t,t.x,t.t);P.push(q);run.push(q);dot.push([t.x,t.t])});
-  (nar?mi.slice(-1):mi).forEach(t=>{const q=S1(t.x,t.b+14,e.x,e.t);P.push(q);run.push(q)});
-  paint(o,{P,thin,dot,run})}
+  (nar?mi.slice(-1):mi).forEach(t=>{const q=S1(t.x,t.b+6,e.x,e.t);fade.push([q,0,t.b+6,0,t.b+60]);run.push(q)});
+  paint(o,{P,thin,dot,run,fade})}
 
 // ---------- project pages ----------
 const all=S.work.flatMap(w=>w.pieces.map(p=>({...p,w})));
@@ -112,12 +112,12 @@ function view(dir){const p=cur.pieces[at],V=views(p),m=$('page').querySelector('
 function step(d){const n=views(cur.pieces[at]).length;vi=(vi+d+n)%n;view(d)}
 function pick(k){if(k==at)return;const p=cur.pieces[k],d=k<at?-1:1;at=k;vi=0;$('page').querySelectorAll('.pick button').forEach((b,i)=>b.setAttribute('aria-pressed',i==k));view(d);
   $('page').querySelector('.cap').textContent=p.line;how(p);if(!still)$('how').animate([{opacity:0},{opacity:1}],600);tree()}
-function tree(){if($('page').hidden||!cur)return;const o=$('page'),B=boxes(o),P=[],thin=[],dot=[],run=[],pt=B('.part'),hero=B(o.querySelector('.hero')),kn=B('.pick button');let x=hero.x,y=hero.b;
+function tree(){if($('page').hidden||!cur)return;const o=$('page'),B=boxes(o),P=[],thin=[],dot=[],run=[],fade=[],pt=B('.part'),hero=B(o.querySelector('.hero')),kn=B('.pick button');let x=hero.x,y=hero.b;
   const to=(d)=>{const a=S1(x,y,d.x,d.t);P.push(a);run.push(a);dot.push([x,y]);x=d.x;y=d.t};to(pt[0]);
-  if(kn.length){const f=B(o.querySelector('.main')),h=kn[0].t+kn[0].r/2-kn[0].l/2;thin.push(`M${kn[0].x} ${h}H${kn.at(-1).x}`);kn.forEach((b,i)=>{const q=S1(x,y,b.x,b.t+4);i==at?P.push(q):thin.push(q);if(i==at){const z=S1(b.x,b.b+4,f.x,f.t);P.push(z);run.push(q,z);dot.push([f.x,f.t])}});x=f.x;y=f.b;
-    const c=B(o.querySelector('.cap'));P.push(S1(x,y,c.x,c.t-6));y=c.b+8;to(pt[1]);dot.pop()}
+  if(kn.length){const f=B(o.querySelector('.main')),h=kn[0].t+kn[0].r/2-kn[0].l/2;thin.push(`M${kn[0].x} ${h}H${kn.at(-1).x}`);kn.forEach((b,i)=>{const q=S1(x,y,b.x,b.t+4);i==at?P.push(q):thin.push(q);if(i==at){const z=S1(b.x,b.b+4,f.x,f.t);fade.push([z,0,b.b+4,0,b.b+4+(f.t-b.b)*.62]);run.push(q,z);dot.push([f.x,f.t])}});x=f.x;y=f.b;
+    const c=B(o.querySelector('.cap')),q=pt[1];fade.push([`M${x} ${y}V${c.t-4}`,0,c.t-4,0,y],[`M${c.x} ${c.b+4}V${q.t}`,0,c.b+4,0,q.t-20]);run.push(`M${c.x} ${c.b+4}V${q.t}`);x=q.x;y=q.t}
   const rows=[];B('.box').forEach(q=>{const l=rows.at(-1);l&&Math.abs(l[0].t-q.t)<4?l.push(q):rows.push([q])});
-  rows.forEach(r=>{r.forEach(q=>{const a=S1(x,y,q.x,q.t);P.push(a);run.push(a);dot.push([q.x,q.t]);});const w=r.at(-1);x=w.x;y=w.b});paint(o,{P,thin,dot,run})}
+  rows.forEach(r=>{r.forEach(q=>{const a=S1(x,y,q.x,q.t);P.push(a);run.push(a);dot.push([q.x,q.t]);});const w=r.at(-1);x=w.x;y=w.b});paint(o,{P,thin,dot,run,fade})}
 // Photos on a ring. They turn by themselves, stop when you touch them, and open on click
 function spin(b){const a=b.querySelector('.in'),ph=[...a.children],n=ph.length;let at=0,to=0,wait=0,hold=0,last=0;
   const put=()=>{const W=a.clientWidth,H=a.clientHeight;ph.forEach((m,i)=>{const r=(i-at)/n*6.28319,z=Math.cos(r),q=(z+1)/2,w=Math.min(W*.92,H*.8/.62)*(.45+.55*q),h=w*(W<560?.7:.62);m.style.cssText=`width:${w}px;height:${h}px;transform:translate(${W/2+Math.sin(r)*W*.3-w/2}px,${H*(.3+.22*q)-h/2}px);z-index:${Math.round(z*50+60)};filter:brightness(${.28+.72*q*q})`;m.classList.toggle('front',z>.97)})};
